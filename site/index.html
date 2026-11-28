@@ -141,6 +141,18 @@ I've moved the rate limiter in front of the auth middleware. The tests need a da
     </div>
   </div>
 
+  <section class="shots" aria-labelledby="shots-title">
+    <div class="wrap">
+      <h2 id="shots-title">Straight from the app.</h2>
+      <p class="intro">Captured on iPhone, attached to a Herdr session over SSH.</p>
+      <div class="shot-row">
+        <figure><img src="/screens/en/terminal.webp" width="600" height="1304" loading="lazy" alt="A terminal pane in Bellterm showing git log output, with tabs named 1, monitor, build and notes"><figcaption>Terminal</figcaption></figure>
+        <figure><img src="/screens/en/tabs.webp" width="600" height="1304" loading="lazy" alt="The monitor tab selected, showing time, load, memory and disk figures"><figcaption>Tabs</figcaption></figure>
+        <figure><img src="/screens/en/split.webp" width="600" height="1304" loading="lazy" alt="The build tab split into two panes, one above the other"><figcaption>Split panes</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
   <section id="how">
     <div class="wrap">
       <h2>The phone is a window. Herdr owns the session.</h2>
@@ -187,6 +199,7 @@ I've moved the rate limiter in front of the auth middleware. The tests need a da
             <li><strong>An extra-keys row</strong> with Esc, Tab, latching Shift, Ctrl and Alt, and repeating arrows.</li>
             <li><strong>CJK input</strong> composes in place at the cursor. Hardware keyboards work too.</li>
             <li><strong>Nerd Font icons</strong>, ten colour schemes, pinch to zoom, long-press to copy.</li>
+            <li><strong>What's new</strong> in Settings lists each release's changes.</li>
           </ul>
         </div>
         <div>
@@ -196,6 +209,8 @@ I've moved the rate limiter in front of the auth middleware. The tests need a da
             <li><strong>Keys and certificates</strong>: Ed25519 generated on the phone, or import RSA, ECDSA, and Ed25519 keys.</li>
             <li><strong>Import ~/.ssh/config</strong>: every Host becomes a node, ProxyJump included.</li>
             <li><strong>Secrets</strong> kept in the iOS Keychain, or encrypted with a key held by the Android Keystore.</li>
+            <li><strong>Windows hosts</strong> over OpenSSH, whether the default shell is cmd.exe or PowerShell.</li>
+            <li><strong>Herdr's saved machines</strong> listed in the drawer. Open one through its host, with no new key on the machine.</li>
           </ul>
         </div>
       </div>

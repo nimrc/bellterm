@@ -141,6 +141,18 @@
     </div>
   </div>
 
+  <section class="shots" aria-labelledby="shots-title">
+    <div class="wrap">
+      <h2 id="shots-title">App 里的真实画面</h2>
+      <p class="intro">在 iPhone 上通过 SSH 连着一个 Herdr 会话截的图。</p>
+      <div class="shot-row">
+        <figure><img src="/screens/zh/terminal.webp" width="600" height="1304" loading="lazy" alt="Bellterm 的终端窗格，显示 git log 输出，上方是 1、monitor、build、notes 四个标签页"><figcaption>终端</figcaption></figure>
+        <figure><img src="/screens/zh/tabs.webp" width="600" height="1304" loading="lazy" alt="选中 monitor 标签页，显示时间、负载、内存和磁盘"><figcaption>标签页</figcaption></figure>
+        <figure><img src="/screens/zh/split.webp" width="600" height="1304" loading="lazy" alt="build 标签页上下分成两个窗格"><figcaption>分栏</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
   <section id="how">
     <div class="wrap">
       <h2>手机只是一扇窗，会话由 Herdr 掌管。</h2>
@@ -187,6 +199,7 @@
             <li><strong>扩展按键行</strong>：Esc、Tab、可锁定的 Shift、Ctrl 和 Alt，以及按住连发的方向键。</li>
             <li><strong>中文输入</strong>直接在光标处组字，也支持实体键盘。</li>
             <li><strong>Nerd Font 图标</strong>、十套配色、双指缩放、长按复制。</li>
+            <li>设置里的<strong>更新日志</strong>列出每个版本的改动。</li>
           </ul>
         </div>
         <div>
@@ -196,6 +209,8 @@
             <li><strong>密钥与证书</strong>：在手机上生成 Ed25519 密钥，或导入 RSA、ECDSA、Ed25519 密钥。</li>
             <li><strong>导入 ~/.ssh/config</strong>：每个 Host 成为一个节点，ProxyJump 也会导入。</li>
             <li><strong>密钥和密码</strong>在 iOS 上存入钥匙串，在 Android 上用 Android Keystore 中的密钥加密保存。</li>
+            <li><strong>Windows 主机</strong>：通过 OpenSSH 连接，默认 shell 是 cmd.exe 或 PowerShell 都行。</li>
+            <li><strong>Herdr 保存的机器</strong>列在侧边栏里，经由主机打开，机器不需要再信任手机的密钥。</li>
           </ul>
         </div>
       </div>

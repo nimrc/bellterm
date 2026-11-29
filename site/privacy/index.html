@@ -62,7 +62,7 @@
     <li>a one-way hash of the most recent session and pane, used only to drop duplicate alerts within 30 seconds.</li>
   </ul>
   <p>Agent, session, workspace and pane names pass through the service to Apple and are not saved. There is no history of alerts. The service sees the IP address of your phone and host when they connect; it keeps only a salted hash of it, for at most an hour, to limit abuse. Its logs record the request path, status and timing, with no IDs, names or IP addresses. It runs on AirHost, which is built on Cloudflare; the hosting provider may keep standard access logs under its own policy.</p>
-  <p>Apple delivers every alert. Alerts are not end-to-end encrypted, so Apple can see the machine name and agent name in them. On your iPhone, the two pairing keys are kept in the Keychain, on this device only, and are never synced to iCloud. On the host, the plugin lives in <code>~/.local/share/bellterm-alerts/</code> with a config file only your user can read, holding the pairing ID, the host's key and the service address.</p>
+  <p>Apple delivers every alert. Alerts are not end-to-end encrypted, so Apple can see what each one carries: the machine, agent and session names and the workspace and pane numbers. On your iPhone, the two pairing keys are kept in the Keychain, on this device only, and are never synced to iCloud. On the host, the plugin lives in <code>~/.local/share/bellterm-alerts/</code> with a config file only your user can read, holding the pairing ID, the host's key and the service address.</p>
 
   <h2>What Bellterm does not collect</h2>
   <ul>

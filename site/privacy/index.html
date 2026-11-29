@@ -52,7 +52,7 @@
   <p>Your Herdr sessions, agent conversations, files and shell history live on the machine you connect to, not on your phone and not with us. How long that data is kept is decided by that machine and by you.</p>
 
   <h2 id="alerts">Anytime Alerts (optional, iPhone)</h2>
-  <p>Anytime Alerts are off until you turn them on for a host. When you do, the app installs a small plugin on that host over SSH. When an agent starts needing input, the plugin sends a short alert through the Bellterm alert service, a server we run, and Apple Push Notification service to your iPhone. The alert carries the machine name, the agent's name, the Herdr session name and the workspace and pane numbers. The service accepts nothing else, so terminal content, the agent's question and anything you type are never sent.</p>
+  <p>Anytime Alerts are off until you turn them on for a host. When you do, the app installs a small plugin on that host over SSH. When an agent starts needing input, the plugin sends a short alert through the Bellterm alert service, a server we run, and Apple Push Notification service to your iPhone. The alert carries the name shown in alerts (the node name unless you change it), the agent's name, the Herdr session name, the workspace and pane numbers, and the random pairing ID that groups a host's notifications. It never includes the host's address or your username. The service accepts nothing else, so terminal content, the agent's question and anything you type are never sent.</p>
   <p>For each host you turn alerts on for, the alert service stores:</p>
   <ul>
     <li>a random pairing ID, and the push token Apple issues for your iPhone;</li>
@@ -62,7 +62,7 @@
     <li>a one-way hash of the most recent session and pane, used only to drop duplicate alerts within 30 seconds.</li>
   </ul>
   <p>Agent, session, workspace and pane names pass through the service to Apple and are not saved. There is no history of alerts. The service sees the IP address of your phone and host when they connect; it keeps only a salted hash of it, for at most an hour, to limit abuse. Its logs record the request path, status and timing, with no IDs, names or IP addresses. It runs on AirHost, which is built on Cloudflare; the hosting provider may keep standard access logs under its own policy.</p>
-  <p>Apple delivers every alert. Alerts are not end-to-end encrypted, so Apple can see what each one carries: the machine, agent and session names and the workspace and pane numbers. On your iPhone, the two pairing keys are kept in the Keychain, on this device only, and are never synced to iCloud. On the host, the plugin lives in <code>~/.local/share/bellterm-alerts/</code> with a config file only your user can read, holding the pairing ID, the host's key and the service address.</p>
+  <p>Apple delivers every alert. Alerts are not end-to-end encrypted, so Apple can see what each one carries, as listed above. A test alert carries only the name shown in alerts and the pairing ID. On your iPhone, the two pairing keys are kept in the Keychain, on this device only, and are never synced to iCloud. On the host, the plugin lives in <code>~/.local/share/bellterm-alerts/</code> with a config file only your user can read, holding the pairing ID, the host's key and the service address.</p>
 
   <h2>What Bellterm does not collect</h2>
   <ul>
@@ -95,6 +95,7 @@
     <li>If you delete the app, Apple tells the service the push token is no longer valid at the next alert, and the service deletes the records that use it.</li>
     <li>Records not used for 90 days are deleted automatically.</li>
   </ul>
+  <p>We keep no backups of the alert service. Its database is hosted on Cloudflare, which may keep a restore history of up to 30 days; after that, deleted records are gone for good.</p>
   <p>On your phone:</p>
   <ul>
     <li>Delete a host to remove its saved connection details.</li>

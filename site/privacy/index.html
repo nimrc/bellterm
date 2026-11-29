@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy policy — Bellterm</title>
-<meta name="description" content="What Bellterm stores on your phone, what it sends over SSH, and what it never collects. Bellterm has no accounts and no analytics.">
+<meta name="description" content="What Bellterm stores on your phone, what it sends over SSH, what optional Anytime Alerts send, and what it never collects. Bellterm has no accounts and no analytics.">
 <meta name="theme-color" content="#f5f5f7">
 <link rel="canonical" href="https://bellterm.app/privacy/">
 <link rel="alternate" hreflang="en" href="https://bellterm.app/privacy/">
@@ -33,10 +33,10 @@
 
 <main class="wrap doc">
   <h1>Privacy policy</h1>
-  <p class="meta">Effective 13 November 2026</p>
+  <p class="meta">Effective RELEASE_DATE_EN</p>
 
   <div class="summary">
-    <p>Bellterm has no accounts and no servers. The app connects your phone straight to SSH hosts you enter yourself — your own machine, a jump host you choose. Everything it saves stays on your phone.</p>
+    <p>Bellterm has no accounts. The app connects your phone straight to SSH hosts you enter yourself — your own machine, a jump host you choose. Everything it saves stays on your phone. The one exception is Anytime Alerts, an optional iPhone feature that is off until you turn it on: it passes a short “an agent is waiting” alert through our alert service and Apple, and never terminal content.</p>
   </div>
 
   <h2>What Bellterm stores on your phone</h2>
@@ -51,6 +51,19 @@
   <h2>What stays on your host</h2>
   <p>Your Herdr sessions, agent conversations, files and shell history live on the machine you connect to, not on your phone and not with us. How long that data is kept is decided by that machine and by you.</p>
 
+  <h2 id="alerts">Anytime Alerts (optional, iPhone)</h2>
+  <p>Anytime Alerts are off until you turn them on for a host. When you do, the app installs a small plugin on that host over SSH. When an agent starts needing input, the plugin sends a short alert through the Bellterm alert service, a server we run, and Apple Push Notification service to your iPhone. The alert carries the machine name, the agent's name, the Herdr session name and the workspace and pane numbers. The service accepts nothing else, so terminal content, the agent's question and anything you type are never sent.</p>
+  <p>For each host you turn alerts on for, the alert service stores:</p>
+  <ul>
+    <li>a random pairing ID, and the push token Apple issues for your iPhone;</li>
+    <li>the name shown in alerts (the node name unless you change it, up to 40 characters);</li>
+    <li>fingerprints of the two pairing keys, not the keys themselves;</li>
+    <li>when the pairing was created and last used, when the last alert was sent, and counters that limit how many alerts can be sent;</li>
+    <li>a one-way hash of the most recent session and pane, used only to drop duplicate alerts within 30 seconds.</li>
+  </ul>
+  <p>Agent, session, workspace and pane names pass through the service to Apple and are not saved. There is no history of alerts. The service sees the IP address of your phone and host when they connect; it keeps only a salted hash of it, for at most an hour, to limit abuse. Its logs record the request path, status and timing, with no IDs, names or IP addresses. It runs on AirHost, which is built on Cloudflare; the hosting provider may keep standard access logs under its own policy.</p>
+  <p>Apple delivers every alert. Alerts are not end-to-end encrypted, so Apple can see the machine name and agent name in them. On your iPhone, the two pairing keys are kept in the Keychain, on this device only, and are never synced to iCloud. On the host, the plugin lives in <code>~/.local/share/bellterm-alerts/</code> with a config file only your user can read, holding the pairing ID, the host's key and the service address.</p>
+
   <h2>What Bellterm does not collect</h2>
   <ul>
     <li>No account, email address, name or phone number.</li>
@@ -60,10 +73,10 @@
   </ul>
 
   <h2>Where your traffic goes</h2>
-  <p>Bellterm opens an SSH connection to the host you typed, and through any jump host you typed, on the port you chose. That is all. There is no Bellterm backend, no relay and no cloud account, so nothing you do in the app passes through a server we run. Self-hosted, end to end.</p>
+  <p>Bellterm opens an SSH connection to the host you typed, and through any jump host you typed, on the port you chose. That is all. There is no relay and no cloud account, so nothing you do in the app passes through a server we run. Self-hosted, end to end. Anytime Alerts are separate: the alert goes from the plugin on your host to our alert service and Apple, as described above.</p>
 
   <h2>Third parties</h2>
-  <p>No third party receives your data from Bellterm. The app bundles open-source components that run entirely on your device and make no network requests of their own:</p>
+  <p>No third party receives your data from Bellterm, except for Anytime Alerts when you turn them on: Apple delivers each alert, and AirHost, on Cloudflare, hosts the alert service. The app bundles open-source components that run entirely on your device and make no network requests of their own:</p>
   <ul>
     <li><strong>libghostty-vt</strong>, the terminal emulator, with the simdutf library it includes.</li>
     <li><strong>Rust crates</strong> used for the SSH client and protocol: <code>herdr-client</code>, <code>herdr-protocol</code>, <code>rustix</code>, <code>base64</code>, <code>serde</code>.</li>
@@ -72,10 +85,17 @@
   <p>Apple (iOS) and Google (Android) handle the system services the app uses, such as notifications, under their own policies. When you tap a link from the app — this page, the support page, the source on GitHub — your browser opens it, and that site's own policy applies.</p>
 
   <h2>Permissions</h2>
-  <p>Bellterm asks for notifications so it can tell you when an agent needs input. It asks for local network access so it can reach hosts on your local network. Both are optional; the app works without notifications. Nothing else is requested.</p>
+  <p>Bellterm asks for notifications so it can tell you when an agent needs input, including through Anytime Alerts. It asks for local network access so it can reach hosts on your local network. Both are optional; the app works without notifications. Nothing else is requested.</p>
 
   <h2>Keeping and deleting your data</h2>
-  <p>We hold no copy of your data, so there is nothing for us to keep, and no account to delete. On your phone:</p>
+  <p>We hold no copy of your hosts, keys, passwords or terminal content, and there is no account to delete. The only data on our side is the Anytime Alerts record described above:</p>
+  <ul>
+    <li>Turn alerts off for a host and its record is deleted from the alert service at once, and the plugin and its config are removed from the host. If the host can't be reached, alerts stop at once and the plugin removes itself the next time it tries to send one.</li>
+    <li>Forget This iPhone, in Settings → Alerts, deletes every record for your iPhone.</li>
+    <li>If you delete the app, Apple tells the service the push token is no longer valid at the next alert, and the service deletes the records that use it.</li>
+    <li>Records not used for 90 days are deleted automatically.</li>
+  </ul>
+  <p>On your phone:</p>
   <ul>
     <li>Delete a host to remove its saved connection details.</li>
     <li>Delete a key to remove its private key from the Keychain (or the Android Keystore).</li>

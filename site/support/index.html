@@ -48,13 +48,17 @@
   <p>On first launch Bellterm generates an Ed25519 key for the device. Open Keys &amp; certificates, copy the public key, add it to <code>~/.ssh/authorized_keys</code> on the host, then add the host as a node — or import your <code>~/.ssh/config</code>. Check that the host key fingerprint matches what the host reports the first time you connect.</p>
 
   <h3>Do I need an account?</h3>
-  <p>No. There is nothing to sign up for. Bellterm connects your phone straight to your own machines and has no server of ours in between, so there is no account, subscription or cloud storage.</p>
+  <p>No. There is nothing to sign up for. Bellterm connects your phone straight to your own machines, so there is no account, subscription or cloud storage. The only server of ours is the alert service behind Anytime Alerts, which is optional and needs no account.</p>
+
+  <h3>How do Anytime Alerts work?</h3>
+  <p>On iPhone, open a session's ··· menu and choose Anytime Alerts…. Bellterm installs a small plugin on that host over SSH (about 1.5 MB, in <code>~/.local/share/bellterm-alerts/</code>) and sends you a test alert. From then on, when an agent starts needing input, the plugin sends the machine name, agent name and pane number through our alert service and Apple Push to your phone. Nothing from your terminal is sent. Hosts need Linux or macOS and Herdr 0.9 or later.</p>
+  <p>To stop, turn the switch off in the same place: alerts stop and the plugin is removed from the host. On the host itself you can run <code>herdr plugin disable bellterm.alerts</code>. Settings → Alerts → Forget This iPhone turns them off for every host at once. See the <a href="/privacy/#alerts">privacy policy</a> for what the alert service keeps.</p>
 
   <h3>Where are my passwords and keys stored?</h3>
   <p>In the iOS Keychain, or encrypted with a key held by the Android Keystore. They stay on the device, readable only on it, and are never uploaded. Your host list and the fingerprints you trusted are kept in a protected file inside the app.</p>
 
   <h3>How do I remove what Bellterm saved?</h3>
-  <p>Delete a node to remove that host's details, and delete a key to remove its private key. Deleting the app removes its files too. iOS can keep Keychain items after an app is deleted, so delete saved passwords and keys in the app first if you want them gone for good. There is no account to delete, because there is no account.</p>
+  <p>Delete a node to remove that host's details, and delete a key to remove its private key. If you use Anytime Alerts, turn them off (or use Forget This iPhone) before deleting the app, so the alert service deletes its records right away and the plugin leaves your hosts. Deleting the app removes its files too. iOS can keep Keychain items after an app is deleted, so delete saved passwords and keys in the app first if you want them gone for good. There is no account to delete, because there is no account.</p>
 
   <h3>Terminal text looks wrong</h3>
   <p>Try another colour scheme in settings, and check the font size. Nerd Font glyphs need a font that has them; import your own font if the bundled ones do not match your prompt.</p>

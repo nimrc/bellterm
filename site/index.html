@@ -160,7 +160,7 @@ I've moved the rate limiter in front of the auth middleware. The tests need a da
       <div class="flow">
         <div class="end">
           <h3>Bellterm</h3>
-          <p>Draws Herdr's panes with libghostty-vt, sends your keys and touches, and brings the daemon's agent alerts to you, as system notifications on Android.</p>
+          <p>Draws Herdr's panes with libghostty-vt, sends your keys and touches, and brings the daemon's agent alerts to you, as system notifications on Android, and on iPhone even when Bellterm is closed if you turn on Anytime Alerts.</p>
         </div>
         <div class="wire">
           <svg viewBox="0 0 160 24" preserveAspectRatio="none" aria-hidden="true">
@@ -171,7 +171,7 @@ I've moved the rate limiter in front of the auth middleware. The tests need a da
         </div>
         <div class="end host">
           <h3>Your machine</h3>
-          <p>Runs the Herdr daemon with your workspaces, tabs, panes, and agents. Bellterm never starts or stops anything there. The Android app installs or updates Herdr only when you ask it to; the iPhone app never installs anything on it.</p>
+          <p>Runs the Herdr daemon with your workspaces, tabs, panes, and agents. Bellterm never starts or stops anything there. The Android app installs or updates Herdr only when you ask it to. The iPhone app installs one thing, the small Anytime Alerts plugin, and only when you turn alerts on for that host.</p>
         </div>
       </div>
     </div>
@@ -187,6 +187,7 @@ I've moved the rate limiter in front of the auth middleware. The tests need a da
           <ul>
             <li><strong>Working, Needs input, Done, Idle</strong> for every agent, in the drawer.</li>
             <li><strong>Notifications</strong> when an agent needs you or finishes: system notifications in the background on Android, a banner while Bellterm is open on iPhone.</li>
+            <li><strong>Anytime Alerts</strong> on iPhone: turn them on for a host and you get a notification when an agent needs input, even with Bellterm closed. Only the machine and agent names are sent, never terminal content.</li>
             <li><strong>Tap an agent</strong> to jump straight to its pane.</li>
             <li><strong>Workspaces</strong> with branch, ahead and behind, and worktree.</li>
             <li><strong>Long-press</strong> a tab or workspace to rename or close it.</li>

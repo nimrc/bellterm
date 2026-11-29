@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>隐私政策 — Bellterm</title>
-<meta name="description" content="Bellterm 在手机上存什么、通过 SSH 发到哪、以及从不收集什么。Bellterm 没有账号，也没有统计。">
+<meta name="description" content="Bellterm 在手机上存什么、通过 SSH 发到哪、可选的随时提醒发送什么，以及从不收集什么。Bellterm 没有账号，也没有统计。">
 <meta name="theme-color" content="#f5f5f7">
 <link rel="canonical" href="https://bellterm.app/zh/privacy/">
 <link rel="alternate" hreflang="en" href="https://bellterm.app/privacy/">
@@ -34,10 +34,10 @@
 
 <main class="wrap doc">
   <h1>隐私政策</h1>
-  <p class="meta">2026 年 11 月 13 日起生效</p>
+  <p class="meta">RELEASE_DATE_ZH起生效</p>
 
   <div class="summary">
-    <p>Bellterm 没有账号，也没有我们自己的服务器。App 把你手机直接连到你填写的那台 SSH 主机——你自己的机器，或者你指定的跳板机。它保存的东西都留在你手机上。</p>
+    <p>Bellterm 没有账号。App 把你手机直接连到你填写的那台 SSH 主机——你自己的机器，或者你指定的跳板机。它保存的东西都留在你手机上。唯一的例外是随时提醒：这是 iPhone 上的可选功能，默认关闭；打开后，它经我们的提醒服务和 Apple 转发一条“有 agent 在等你”的简短提醒，从不发送终端内容。</p>
   </div>
 
   <h2>手机上保存了什么</h2>
@@ -52,6 +52,19 @@
   <h2>留在你主机上的内容</h2>
   <p>你的 Herdr 会话、agent 对话、文件和 shell 历史都在你连接的那台机器上，不在手机里，也不在我们这里。这些数据保留多久由那台机器和你决定。</p>
 
+  <h2 id="alerts">随时提醒（可选，iPhone）</h2>
+  <p>随时提醒默认关闭，要你为某台主机打开才会启用。打开时，App 会经 SSH 在那台主机上装一个小插件。agent 一需要你输入，插件就发一条简短的提醒，经 Bellterm 提醒服务（我们运行的服务器）和 Apple 推送服务送到你的 iPhone。提醒里有机器名、agent 名、Herdr 会话名，以及工作区和窗格编号。提醒服务不收别的字段，所以终端内容、agent 问你的话、你输入的任何东西都不会发出去。</p>
+  <p>每打开一台主机的随时提醒，提醒服务保存：</p>
+  <ul>
+    <li>一个随机的配对编号，以及 Apple 给你这台 iPhone 的推送地址；</li>
+    <li>提醒里显示的名字（默认是节点名，可以改，最多 40 个字）；</li>
+    <li>两把配对钥匙的指纹，不存钥匙本身；</li>
+    <li>配对的创建时间、最后使用时间、最后一次发提醒的时间，以及限制提醒次数用的计数；</li>
+    <li>最近一次会话和窗格的单向哈希，只用来丢掉 30 秒内的重复提醒。</li>
+  </ul>
+  <p>agent、会话、工作区和窗格的名字只经过提醒服务转给 Apple，不保存。没有提醒历史。手机和主机连上来时，提醒服务能看到它们的 IP 地址；它只保存加盐后的哈希，最多一小时，用来防止滥用。服务日志只记请求路径、状态和耗时，没有编号、名字或 IP 地址。提醒服务运行在 AirHost 上，底层是 Cloudflare；托管方可能按自己的政策保留常规访问日志。</p>
+  <p>每条提醒都由 Apple 送达。提醒没有端到端加密，所以 Apple 能看到其中的机器名和 agent 名。在你的 iPhone 上，两把配对钥匙存在钥匙串里，只在这台设备上，不会同步到 iCloud。在主机上，插件放在 <code>~/.local/share/bellterm-alerts/</code>，配置文件只有你自己的用户可读，里面是配对编号、主机那把钥匙和服务地址。</p>
+
   <h2>Bellterm 不收集什么</h2>
   <ul>
     <li>没有账号、邮箱、姓名或手机号。</li>
@@ -61,10 +74,10 @@
   </ul>
 
   <h2>你的流量去哪</h2>
-  <p>Bellterm 只向你填写的主机、经你填写的跳板机、在你选的端口上建立 SSH 连接。就这些。没有 Bellterm 后端、没有中转、没有云端账号，你在 App 里做的事不经过我们运行的服务端。</p>
+  <p>Bellterm 只向你填写的主机、经你填写的跳板机、在你选的端口上建立 SSH 连接。就这些。没有中转、没有云端账号，你在 App 里做的事不经过我们运行的服务端。随时提醒是另一条路：提醒从你主机上的插件发到我们的提醒服务和 Apple，见上文。</p>
 
   <h2>第三方</h2>
-  <p>没有任何第三方从 Bellterm 拿到你的数据。App 内置的开源组件全部在本机运行，自己不会联网：</p>
+  <p>除了你打开的随时提醒——每条由 Apple 送达，提醒服务托管在 AirHost（底层是 Cloudflare）——没有任何第三方从 Bellterm 拿到你的数据。App 内置的开源组件全部在本机运行，自己不会联网：</p>
   <ul>
     <li><strong>libghostty-vt</strong>，终端模拟器，以及它自带的 simdutf 库。</li>
     <li><strong>Rust crates</strong>，用于 SSH 客户端和协议：<code>herdr-client</code>、<code>herdr-protocol</code>、<code>rustix</code>、<code>base64</code>、<code>serde</code>。</li>
@@ -73,10 +86,17 @@
   <p>Apple（iOS）和 Google（Android）按各自的政策处理系统服务，比如通知。你从 App 里点开链接——本页、支持页、GitHub 源码——时由浏览器打开，适用那个网站自己的政策。</p>
 
   <h2>权限</h2>
-  <p>Bellterm 申请通知权限，用来在 agent 需要输入时通知你；申请本地网络权限，用来连到你局域网里的主机。两者都可以不给，不给通知也能正常使用。除此之外不再申请别的权限。</p>
+  <p>Bellterm 申请通知权限，用来在 agent 需要输入时通知你，随时提醒也用它；申请本地网络权限，用来连到你局域网里的主机。两者都可以不给，不给通知也能正常使用。除此之外不再申请别的权限。</p>
 
   <h2>数据的保留与删除</h2>
-  <p>我们不保存你数据的任何副本，所以没有需要保留的东西，也没有账号需要注销。在你手机上：</p>
+  <p>我们不保存你的主机、密钥、密码或终端内容，也没有账号需要注销。我们这边唯一的数据是上面说的随时提醒记录：</p>
+  <ul>
+    <li>为一台主机关掉提醒，它的记录会立刻从提醒服务删除，主机上的插件和配置也一起移除。主机连不上时，提醒立刻停止，插件下次想发提醒时会自己删掉。</li>
+    <li>在“设置 → 提醒”里点“忘掉这台手机”，会删掉这台 iPhone 的全部记录。</li>
+    <li>删除 App 后，下次有提醒时 Apple 会告诉提醒服务推送地址已失效，服务随即删掉用这个地址的记录。</li>
+    <li>90 天没用过的记录会自动删除。</li>
+  </ul>
+  <p>在你手机上：</p>
   <ul>
     <li>删除主机，即删掉它保存的连接信息。</li>
     <li>删除密钥，即把私钥从钥匙串（或 Android Keystore）里删掉。</li>

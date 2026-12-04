@@ -408,8 +408,9 @@ fn a_hosts_text_is_cleaned_before_it_is_shown() {
 
 #[test]
 fn time_spent_waiting_for_the_user_is_off_the_clock() {
-    let limit = Duration::from_millis(60);
-    let long = Duration::from_millis(250);
+    // Far enough apart that a busy machine cannot blur them.
+    let limit = Duration::from_millis(100);
+    let long = Duration::from_millis(800);
     let clock = Clock::default();
     let waited = runtime(false).block_on(clock.limit(limit, || true, async {
         clock.waiting(tokio::time::sleep(long)).await;

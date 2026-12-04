@@ -10,7 +10,7 @@ import org.junit.Test
 /** Parses the fixture `render.rs` writes, so both sides agree on the layout. */
 class RenderFrameTest {
     private fun fixture(): ByteArray =
-        checkNotNull(javaClass.classLoader?.getResourceAsStream("frame-v1.bin")).readBytes()
+        checkNotNull(javaClass.classLoader?.getResourceAsStream("frame-v2.bin")).readBytes()
 
     @Test
     fun parsesTheRustFixture() {
@@ -28,6 +28,13 @@ class RenderFrameTest {
         assertTrue(pane.focused)
         assertTrue(pane.mouseReporting)
         assertFalse(pane.alternateScreen)
+        assertEquals(0x0102030405060708L, pane.contentRevision)
+        assertEquals(RenderFrame.Scroll(offsetFromBottom = 3, maxOffsetFromBottom = 40, viewportRows = 2), pane.scroll)
+        val area = RenderFrame.CellRect(0, 0, 10, 2)
+        assertEquals(
+            listOf(RenderFrame.Split(path = listOf(true, false), down = true, position = 1, area = area, handle = area)),
+            frame.splits,
+        )
         assertEquals(listOf("hello", "xyz", "ok", "界"), frame.runs.map { it.text })
         val wide = frame.runs.last()
         assertEquals(6, wide.col)

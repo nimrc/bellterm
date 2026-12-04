@@ -6,11 +6,11 @@
 
 use crate::{
     Result,
-    render::{Cursor, CursorShape, Pane, Rect, RenderFrame, Run, flags},
+    render::{Cursor, CursorShape, Pane, Rect, RenderFrame, Run, Split, flags},
     theme::Theme,
     vt,
 };
-use herdr_client::protocol::{FrameData, PaneSurfaceFrame, SurfaceRect};
+use herdr_client::protocol::{FrameData, PaneSurfaceFrame};
 use libghostty_vt::{
     RenderState, Terminal,
     render::{CellIterator, CursorVisualStyle, RowIterator},
@@ -78,17 +78,8 @@ impl Screen {
         self.terminal.vt_write(&self.vt);
         self.shown = Some(grid.into_owned());
         let mut frame = self.read()?;
-        frame.panes = surface
-            .panes
-            .iter()
-            .map(|pane| Pane {
-                id: pane.pane_id.clone(),
-                rect: rect(pane.inner_rect),
-                focused: pane.focused,
-                mouse_reporting: pane.mouse_reporting,
-                alternate_screen: pane.alternate_screen_active,
-            })
-            .collect();
+        frame.panes = surface.panes.iter().map(Pane::from).collect();
+        frame.splits = surface.splits.iter().map(Split::from).collect();
         frame.popup = surface.popup.as_ref().map(|popup| {
             let (x, y) = vt::popup_origin(&surface.frame, &popup.frame);
             Rect {
@@ -230,15 +221,6 @@ impl Screen {
             y += 1;
         }
         Ok(frame)
-    }
-}
-
-fn rect(rect: SurfaceRect) -> Rect {
-    Rect {
-        x: rect.x,
-        y: rect.y,
-        width: rect.width,
-        height: rect.height,
     }
 }
 

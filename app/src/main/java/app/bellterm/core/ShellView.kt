@@ -25,6 +25,8 @@ data class Workspace(
     val ahead: Int?,
     val behind: Int?,
     val worktree: String?,
+    /** Shared by every checkout of one repository, so they can be grouped. */
+    val repoKey: String?,
     val linkedWorktree: Boolean,
     val activeTab: String,
     val focused: Boolean,
@@ -70,6 +72,8 @@ data class ShellView(
     val focusedTab: String?,
     val focusedPane: String?,
     val updateAvailable: String?,
+    /** The endpoint methods this daemon accepts from [Connection.request]. */
+    val methods: Set<String>,
     val workspaces: List<Workspace>,
     val tabs: List<Tab>,
     val panes: List<Pane>,
@@ -93,6 +97,7 @@ data class ShellView(
                 focusedTab = o.str("focused_tab"),
                 focusedPane = o.str("focused_pane"),
                 updateAvailable = o.str("update_available"),
+                methods = o.optJSONArray("methods")?.let { names -> List(names.length(), names::getString).toSet() }.orEmpty(),
                 workspaces = o.list("workspaces") {
                     Workspace(
                         id = getString("id"),
@@ -102,6 +107,7 @@ data class ShellView(
                         ahead = if (isNull("ahead")) null else optInt("ahead"),
                         behind = if (isNull("behind")) null else optInt("behind"),
                         worktree = str("worktree"),
+                        repoKey = str("repo_key"),
                         linkedWorktree = optBoolean("linked_worktree"),
                         activeTab = getString("active_tab"),
                         focused = optBoolean("focused"),

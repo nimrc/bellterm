@@ -12,6 +12,8 @@ pub struct ShellView<'a> {
     pub focused_tab: Option<&'a str>,
     pub focused_pane: Option<&'a str>,
     pub update_available: Option<&'a str>,
+    /// The UI methods this daemon accepts; a request for any other is rejected.
+    pub methods: &'a [&'static str],
     pub workspaces: Vec<Workspace<'a>>,
     pub tabs: Vec<Tab<'a>>,
     pub panes: Vec<Pane<'a>>,
@@ -27,6 +29,8 @@ pub struct Workspace<'a> {
     pub ahead: Option<usize>,
     pub behind: Option<usize>,
     pub worktree: Option<&'a str>,
+    /// Shared by every checkout of one repository, so they can be grouped.
+    pub repo_key: Option<&'a str>,
     pub linked_worktree: bool,
     pub active_tab: &'a str,
     pub focused: bool,
@@ -76,8 +80,8 @@ pub fn status(status: AgentStatus) -> &'static str {
     }
 }
 
-impl<'a> From<&'a ClientShellSnapshot> for ShellView<'a> {
-    fn from(snapshot: &'a ClientShellSnapshot) -> Self {
+impl<'a> ShellView<'a> {
+    pub fn new(snapshot: &'a ClientShellSnapshot, methods: &'a [&'static str]) -> Self {
         let mut agents: Vec<_> = snapshot.agents.iter().collect();
         // The daemon's agent order, with any agent it left out at the end.
         agents.sort_by_key(|agent| {
@@ -93,6 +97,7 @@ impl<'a> From<&'a ClientShellSnapshot> for ShellView<'a> {
             focused_tab: snapshot.focused_tab_id.as_deref(),
             focused_pane: snapshot.focused_pane_id.as_deref(),
             update_available: snapshot.update_available.as_deref(),
+            methods,
             workspaces: snapshot
                 .workspaces
                 .iter()
@@ -104,6 +109,7 @@ impl<'a> From<&'a ClientShellSnapshot> for ShellView<'a> {
                     ahead: w.git_ahead_behind.map(|(ahead, _)| ahead),
                     behind: w.git_ahead_behind.map(|(_, behind)| behind),
                     worktree: w.worktree.as_ref().map(|t| t.label.as_str()),
+                    repo_key: w.worktree.as_ref().map(|t| t.key.as_str()),
                     linked_worktree: w.worktree.as_ref().is_some_and(|t| t.is_linked_worktree),
                     active_tab: &w.active_tab_id,
                     focused: w.focused,
@@ -151,3 +157,7 @@ impl<'a> From<&'a ClientShellSnapshot> for ShellView<'a> {
         }
     }
 }
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests;

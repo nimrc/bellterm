@@ -7,8 +7,9 @@ import org.junit.Test
 class ShellViewTest {
     private val json = """
         {"revision":7,"focused_workspace":"w1","focused_tab":"w1:t2","focused_pane":"p2","update_available":null,
+         "methods":["pane.swap","worktree.list"],
          "workspaces":[{"id":"w1","number":1,"label":"api","branch":"main","ahead":2,"behind":null,
-           "worktree":"feat","linked_worktree":true,"active_tab":"w1:t2","focused":true,"status":"blocked"}],
+           "worktree":"feat","repo_key":"/src/api/.git","linked_worktree":true,"active_tab":"w1:t2","focused":true,"status":"blocked"}],
          "tabs":[{"id":"w1:t2","workspace":"w1","number":2,"label":"agent","zoomed":false,"focused":true,"status":"working"},
                  {"id":"w1:t1","workspace":"w1","number":1,"label":"shell","zoomed":true,"focused":false,"status":"unknown"}],
          "panes":[{"id":"p2","workspace":"w1","tab":"w1:t2","label":null,"cwd":"/src/api","focused":true}],
@@ -31,6 +32,8 @@ class ShellViewTest {
         assertEquals("claude", agent.displayName)
         assertEquals(AgentStatus.Blocked, agent.status)
         assertNull(view.updateAvailable)
+        assertEquals(setOf("pane.swap", "worktree.list"), view.methods)
+        assertEquals("/src/api/.git", view.workspace?.repoKey)
     }
 
     @Test

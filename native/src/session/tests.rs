@@ -94,3 +94,47 @@ fn a_windows_host_without_herdr_offers_an_install() {
     ));
     assert_eq!(connector_refusal(&error), Some(UiEvent::HerdrMissing));
 }
+
+#[test]
+fn ui_methods_parse_by_their_wire_names() {
+    for method in UI_METHODS {
+        assert_eq!(parse_method(method.as_str()).unwrap(), *method);
+    }
+    for name in [
+        "layout.set_split_ratio",
+        "pane.copy_search",
+        "pane.focus_direction",
+        "pane.link.activate",
+        "pane.link.resolve",
+        "pane.swap",
+        "tab.move",
+        "workspace.move",
+        "worktree.create",
+        "worktree.list",
+        "worktree.open",
+        "worktree.remove",
+    ] {
+        assert_eq!(parse_method(name).unwrap().as_str(), name);
+    }
+}
+
+#[test]
+fn methods_the_ui_has_no_use_for_are_refused() {
+    // Known to herdr-client, known only to the daemon, and known to neither.
+    for name in ["command.invoke", "workspace.move_block", "server.stop", ""] {
+        assert!(
+            matches!(parse_method(name), Err(Error::UnknownMethod(refused)) if refused == name)
+        );
+    }
+}
+
+#[test]
+fn only_ui_methods_the_daemon_advertises_are_supported() {
+    let advertised =
+        ["worktree.list", "command.invoke", "pane.read", "pane.swap"].map(String::from);
+    assert_eq!(
+        supported_methods(&advertised),
+        ["pane.swap", "worktree.list"]
+    );
+    assert!(supported_methods(&[]).is_empty());
+}

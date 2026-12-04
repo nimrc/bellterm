@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>隐私政策 — Bellterm</title>
-<meta name="description" content="Bellterm 在手机上存什么、通过 SSH 发到哪、可选的随时提醒发送什么，以及从不收集什么。Bellterm 没有账号，也没有统计。">
+<meta name="description" content="Bellterm 在手机上存什么、通过 SSH 发到哪、iPhone 和 iPad 版发给我们什么——崩溃报告、使用统计、反馈和可选的随时提醒——以及从不收集什么。Bellterm 没有账号。">
 <meta name="theme-color" content="#f5f5f7">
 <link rel="canonical" href="https://bellterm.app/zh/privacy/">
 <link rel="alternate" hreflang="en" href="https://bellterm.app/privacy/">
@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="Bellterm">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="隐私政策 — Bellterm">
-<meta property="og:description" content="Bellterm 在手机上存什么、通过 SSH 发到哪、以及从不收集什么。">
+<meta property="og:description" content="Bellterm 在手机上存什么、通过 SSH 发到哪、iPhone 和 iPad 版发给我们什么，以及从不收集什么。">
 <meta property="og:url" content="https://bellterm.app/zh/privacy/">
 <meta property="og:image" content="https://bellterm.app/og-zh.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,10 +34,11 @@
 
 <main class="wrap doc">
   <h1>隐私政策</h1>
-  <p class="meta">2026 年 12 月 4 日起生效</p>
+  <p class="meta">RELEASE_DATE_ZH起生效</p>
 
   <div class="summary">
-    <p>Bellterm 没有账号。App 把你手机直接连到你填写的那台 SSH 主机——你自己的机器，或者你指定的跳板机。它保存的东西都留在你手机上。唯一的例外是随时提醒：这是 iPhone 上的可选功能，默认关闭；打开后，它经我们的提醒服务和 Apple 转发一条“有 agent 在等你”的简短提醒，从不发送终端内容。</p>
+    <p>Bellterm 没有账号。App 把你手机直接连到你填写的那台 SSH 主机——你自己的机器，或者你指定的跳板机。它保存的东西都留在你手机上，终端里的内容从不离开这条 SSH 连接。</p>
+    <p>iPhone 和 iPad 版还会把几样东西发到我们运行的服务：崩溃报告和匿名使用统计，都可以关掉；反馈，只在你主动发送时才发；以及你打开随时提醒后，给你发提醒所需的信息。下面逐项说明。</p>
   </div>
 
   <h2>手机上保存了什么</h2>
@@ -53,6 +54,25 @@
   <h2>留在你主机上的内容</h2>
   <p>你的 Herdr 会话、agent 对话、文件和 shell 历史都在你连接的那台机器上，不在手机里，也不在我们这里。这些数据保留多久由那台机器和你决定。</p>
 
+  <h2 id="app-data">iPhone 和 iPad 版发给我们的内容</h2>
+  <p>除了随时提醒，iPhone 和 iPad 版还会把三样东西发到 AirBuild 为我们运行的服务。它们都不含主机名或地址、用户名、密码、密钥、命令，也不含终端里的任何内容。Android 版这三样都不发。</p>
+
+  <h3>崩溃报告</h3>
+  <p>App 崩溃时，iOS 会记下一份诊断报告，App 在你下次打开时把它发给我们，用来找到并修好问题。报告里有 App 版本和构建号、设备型号、iOS 版本、语言和地区、崩溃的时间和类型、系统记下的错误信息，以及各个线程当时在跑的代码。它还带一个随机编号：第一次用到时生成，删除 App 前一直不变，只用来统计一次崩溃影响了多少台安装。错误信息按系统记下的原样发送，极少数情况下可能夹带 App 当时正在处理的文字。崩溃报告默认开启，在<strong>“设置 › CRASH_TOGGLE_ZH”</strong>里可以关闭。</p>
+
+  <h3>使用统计</h3>
+  <p>为了知道哪些功能有人用、连接在哪里出问题，App 会统计：</p>
+  <ul>
+    <li>App 什么时候被安装、更新、打开和切到后台；</li>
+    <li>你打开了哪个页面，用固定的名字记录，比如“Settings”，从不记节点或工作区的名字；</li>
+    <li>每次连接节点：成功了，或者失败属于哪一类；是直连还是经跳板机，经过几跳；</li>
+    <li>每次打开 agent 提醒，以及从哪里打开：横幅、通知还是列表。</li>
+  </ul>
+  <p>每条记录会带上 App 和设备信息——App 版本、设备型号、iOS 版本、屏幕尺寸、语言、时区、用的是 Wi-Fi 还是蜂窝网络——以及一个随机编号，它和你本人、你的 Apple 账号或任何别的 App 都没有关联。统计从你第一次打开 App 起就开始，默认开启；在<strong>“设置 › 分享使用统计”</strong>里可以关闭。</p>
+
+  <h3>反馈</h3>
+  <p>你在<strong>“设置 › 发送反馈”</strong>里提交时，我们收到你写的内容、你附上的图片（最多 4 张，会先在手机上缩小），以及 App 版本和构建号、设备型号、iOS 版本、语言和地区。不点“发送”就什么都不发。表单里没有邮箱一栏，所以除非你写信给我们，我们没法回复你；不想让我们看到的内容请不要写进去。</p>
+
   <h2 id="alerts">随时提醒（可选，iPhone）</h2>
   <p>随时提醒默认关闭，要你为某台主机打开才会启用。打开时，App 会经 SSH 在那台主机上装一个小插件。agent 一需要你输入，插件就发一条简短的提醒，经 Bellterm 提醒服务（我们运行的服务器）和 Apple 推送服务送到你的 iPhone。提醒里有：提醒里显示的名字（默认是节点名，可以改）、agent 名、Herdr 会话名、工作区和窗格编号，以及把同一台主机的通知叠在一起用的随机配对编号。如果节点没起名字，提醒里显示的名字就是主机地址；不想发出去的话，给节点起个名字，或改掉提醒里显示的名字。除此之外不发送主机的任何信息。提醒服务不收别的字段，所以终端内容、agent 问你的话、你输入的任何东西都不会发出去。</p>
   <p>每打开一台主机的随时提醒，提醒服务保存：</p>
@@ -66,23 +86,28 @@
   <p>agent、会话、工作区和窗格的名字只经过提醒服务转给 Apple，不保存。没有提醒历史。手机和主机连上来时，提醒服务能看到它们的 IP 地址；它只保存加盐后的哈希，最多一小时，用来防止滥用。服务日志只记请求路径、状态和耗时，没有编号、名字或 IP 地址。提醒服务运行在 AirHost 上，底层是 Cloudflare；托管方可能按自己的政策保留常规访问日志。</p>
   <p>每条提醒都由 Apple 送达。提醒没有端到端加密，所以 Apple 能看到每条提醒里的上述内容。测试提醒只有显示的名字和配对编号。在你的 iPhone 上，两把配对钥匙存在钥匙串里，只在这台设备上，不会同步到 iCloud。在主机上，插件放在 <code>~/.local/share/bellterm-alerts/</code>，配置文件只有你自己的用户可读，里面是配对编号、主机那把钥匙和服务地址。</p>
 
+  <h2>我们怎么用这些数据</h2>
+  <p>崩溃报告和反馈用来修问题、决定接下来做什么。使用统计用来看哪些功能有人用、连接在哪里出问题。提醒相关的数据只用来给你发提醒。这些数据我们不出售，不用于广告，也不为任何别人的目的提供给别人。</p>
+
   <h2>Bellterm 不收集什么</h2>
   <ul>
-    <li>没有账号、邮箱、姓名或手机号。</li>
-    <li>没有统计、使用数据、崩溃上报或广告 SDK。</li>
+    <li>没有账号、邮箱、姓名或手机号，除非你自己写在反馈里。</li>
+    <li>没有广告 SDK。</li>
     <li>不跨 App 或网站跟踪你，不使用广告标识符。</li>
-    <li>不读取位置、通讯录、相机、麦克风或健康数据，也不访问你的照片图库：系统的照片选择器只把你选中的那张交给 Bellterm。</li>
+    <li>不读取位置、通讯录、相机、麦克风或健康数据，也不访问你的照片图库：系统的照片选择器只把你选中的图片交给 Bellterm。</li>
   </ul>
 
   <h2>你的流量去哪</h2>
-  <p>Bellterm 只向你填写的主机、经你填写的跳板机、在你选的端口上建立 SSH 连接。就这些。没有中转、没有云端账号，你在 App 里做的事不经过我们运行的服务端。随时提醒是另一条路：提醒从你主机上的插件发到我们的提醒服务和 Apple，见上文。</p>
+  <p>Bellterm 只向你填写的主机、经你填写的跳板机、在你选的端口上建立 SSH 连接。就这些。没有中转、没有云端账号，你在终端里做的事不经过我们运行的服务端。另外，iPhone 和 iPad 版会发送上面说的崩溃报告、统计和反馈；随时提醒则从你主机上的插件发到我们的提醒服务和 Apple。</p>
 
   <h2>第三方</h2>
-  <p>除了你打开的随时提醒——每条由 Apple 送达，提醒服务托管在 AirHost（底层是 Cloudflare）——没有任何第三方从 Bellterm 拿到你的数据。App 内置的开源组件全部在本机运行，自己不会联网：</p>
+  <p>崩溃报告、使用统计、反馈和提醒服务由 AirBuild 为我们托管，只用来为我们提供这些服务；提醒服务运行在 AirHost 上，底层是 Cloudflare。每条提醒由 Apple 送达。托管方可能按自己的政策保留常规访问日志，其中包括网络地址。除此之外，没有任何人从 Bellterm 拿到你的数据。</p>
+  <p>App 内置一些开源组件，除了一个以外都只在本机运行，自己不会联网：</p>
   <ul>
     <li><strong>libghostty-vt</strong>，终端模拟器，以及它自带的 simdutf 库。</li>
     <li><strong>Rust crates</strong>，用于 SSH 客户端和协议：<code>herdr-client</code>、<code>herdr-protocol</code>、<code>rustix</code>、<code>base64</code>、<code>serde</code>。</li>
     <li><strong>随包字体</strong>，包括 JetBrains Mono。</li>
+    <li><strong>PostHog 的 iOS 组件</strong>（仅 iPhone 和 iPad 版），把上面说的使用统计发给 AirBuild，不发给 PostHog。</li>
   </ul>
   <p>Apple（iOS）和 Google（Android）按各自的政策处理系统服务，比如通知。你从 App 里打开链接——本页、支持页、GitHub 源码，或你确认后打开的终端里的链接——时由浏览器打开，适用那个网站自己的政策。</p>
 
@@ -90,7 +115,8 @@
   <p>Bellterm 申请通知权限，用来在 agent 需要输入时通知你，随时提醒也用它；申请本地网络权限，用来连到你局域网里的主机。两者都可以不给，不给通知也能正常使用。除此之外不再申请别的权限。</p>
 
   <h2>数据的保留与删除</h2>
-  <p>我们不保存你的主机、密钥、密码或终端内容，也没有账号需要注销。我们这边唯一的数据是上面说的随时提醒记录：</p>
+  <p>我们不保存你的主机、密钥、密码或终端内容，也没有账号需要注销。</p>
+  <p>随时提醒：</p>
   <ul>
     <li>为一台主机关掉提醒，它的记录会立刻从提醒服务删除，主机上的插件和配置也一起移除。主机连不上时，提醒立刻停止，插件下次想发提醒时会自己删掉。</li>
     <li>在“设置 → 提醒”里点“忘掉这台手机”，会删掉这台 iPhone 的全部记录。</li>
@@ -98,6 +124,11 @@
     <li>90 天没用过的记录会自动删除。</li>
   </ul>
   <p>我们没有为提醒服务做备份。它的数据库托管在 Cloudflare，托管方可能保留最长 30 天的恢复历史，之后删掉的记录彻底清除。</p>
+  <p>崩溃报告、使用统计和反馈：</p>
+  <ul>
+    <li>崩溃报告和反馈在修问题需要时保留。想删掉你发过的反馈，写信给我们，说一下大概什么时候发的；它会在 30 天内从我们的正式服务器删除，并随备份到期在 90 天内从备份中清除。</li>
+    <li>使用统计和你本人没有关联，所以我们没法找出或删除某一个人的记录。关掉“分享使用统计”后就不会再发。</li>
+  </ul>
   <p>在你手机上：</p>
   <ul>
     <li>删除主机，即删掉它保存的连接信息。</li>
@@ -106,11 +137,14 @@
   </ul>
   <p>需要提醒一点：iOS 在删除 App 后可能保留钥匙串条目。如果想让保存的密码或私钥彻底消失，请先在 App 里删掉它，再删除 App。</p>
 
+  <h2>你的选择</h2>
+  <p>崩溃报告和使用统计默认开启，在设置里各有一个开关。反馈只在你主动发送时才发。随时提醒默认关闭，打开后随时可以关掉。</p>
+
   <h2>政策变更</h2>
   <p>政策有变化时，新版本会出现在这里，并更新生效日期。</p>
 
   <h2>联系我们</h2>
-  <p>隐私相关问题请发到 <a href="mailto:fyibmsd+apple@gmail.com">fyibmsd+apple@gmail.com</a>。Bellterm 是独立的开源项目，与 Herdr 无关。</p>
+  <p>隐私问题和删除请求请发到 <a href="mailto:fyibmsd+apple@gmail.com">fyibmsd+apple@gmail.com</a>。Bellterm 是独立的开源项目，与 Herdr 无关。</p>
 </main>
 
 <footer>

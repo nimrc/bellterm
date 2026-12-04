@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy policy — Bellterm</title>
-<meta name="description" content="What Bellterm stores on your phone, what it sends over SSH, what optional Anytime Alerts send, and what it never collects. Bellterm has no accounts and no analytics.">
+<meta name="description" content="What Bellterm stores on your phone, what it sends over SSH, what the iPhone and iPad app sends us — crash reports, usage statistics, feedback and optional Anytime Alerts — and what it never collects. Bellterm has no accounts.">
 <meta name="theme-color" content="#f5f5f7">
 <link rel="canonical" href="https://bellterm.app/privacy/">
 <link rel="alternate" hreflang="en" href="https://bellterm.app/privacy/">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bellterm">
 <meta property="og:title" content="Privacy policy — Bellterm">
-<meta property="og:description" content="What Bellterm stores on your phone, what it sends over SSH, and what it never collects.">
+<meta property="og:description" content="What Bellterm stores on your phone, what it sends over SSH, what the iPhone and iPad app sends us, and what it never collects.">
 <meta property="og:url" content="https://bellterm.app/privacy/">
 <meta property="og:image" content="https://bellterm.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -33,10 +33,11 @@
 
 <main class="wrap doc">
   <h1>Privacy policy</h1>
-  <p class="meta">Effective 4 December 2026</p>
+  <p class="meta">Effective RELEASE_DATE_EN</p>
 
   <div class="summary">
-    <p>Bellterm has no accounts. The app connects your phone straight to SSH hosts you enter yourself — your own machine, a jump host you choose. Everything it saves stays on your phone. The one exception is Anytime Alerts, an optional iPhone feature that is off until you turn it on: it passes a short “an agent is waiting” alert through our alert service and Apple, and never terminal content.</p>
+    <p>Bellterm has no accounts. The app connects your phone straight to SSH hosts you enter yourself — your own machine, a jump host you choose. Everything it saves stays on your phone, and nothing from a terminal ever leaves that SSH connection.</p>
+    <p>The iPhone and iPad app also sends a few things to services we run: crash reports and anonymous usage statistics, each of which you can turn off; feedback, only when you send it; and, if you turn on Anytime Alerts, what it takes to notify you. Each is described below.</p>
   </div>
 
   <h2>What Bellterm stores on your phone</h2>
@@ -52,6 +53,25 @@
   <h2>What stays on your host</h2>
   <p>Your Herdr sessions, agent conversations, files and shell history live on the machine you connect to, not on your phone and not with us. How long that data is kept is decided by that machine and by you.</p>
 
+  <h2 id="app-data">What the iPhone and iPad app sends us</h2>
+  <p>Besides Anytime Alerts, the iPhone and iPad app sends three things to services AirBuild runs for us. None of them includes host names or addresses, usernames, passwords, keys, commands or anything from a terminal. The Android app sends none of them.</p>
+
+  <h3>Crash reports</h3>
+  <p>If the app crashes, iOS records a diagnostic report and the app sends it the next time you open it, so we can find and fix the bug. A report holds the app version and build, the device model, the iOS version, language and region, the time and type of the crash, the error message the system recorded, and the code each thread was running. It also carries a random ID created on first use, kept until you delete the app, and used only to count how many installs a crash affects. The error message is sent as recorded; in rare cases it could contain text the app was handling at that moment. Crash reports are on by default; turn off <strong>Settings › CRASH_TOGGLE_EN</strong> to stop them.</p>
+
+  <h3>Usage statistics</h3>
+  <p>To learn which parts of the app are used and where connections fail, the app counts:</p>
+  <ul>
+    <li>when the app is installed, updated, opened and moved to the background;</li>
+    <li>which screen you open, by a fixed name such as “Settings”, never by the name of a node or workspace;</li>
+    <li>each attempt to connect to a node: whether it worked or what kind of failure it was, whether it went direct or through jump hosts, and how many hops;</li>
+    <li>each time you open an agent alert, and where you opened it from: a banner, a notification or a list.</li>
+  </ul>
+  <p>Each event comes with app and device details — app version, device model, iOS version, screen size, language, time zone, and whether you are on Wi-Fi or cellular — and a random ID that is not linked to you, your Apple account or any other app. Statistics start when you first open the app and are on by default; turn off <strong>Settings › Share usage statistics</strong> to stop them.</p>
+
+  <h3>Feedback</h3>
+  <p>When you use <strong>Settings › Send feedback</strong>, we receive what you write, any images you attach (up to four, resized on your phone), and the app version and build, device model, iOS version, language and region. Nothing is sent until you tap Send. There is no email field, so we can't reply unless you write to us; leave out anything you would not want us to read.</p>
+
   <h2 id="alerts">Anytime Alerts (optional, iPhone)</h2>
   <p>Anytime Alerts are off until you turn them on for a host. When you do, the app installs a small plugin on that host over SSH. When an agent starts needing input, the plugin sends a short alert through the Bellterm alert service, a server we run, and Apple Push Notification service to your iPhone. The alert carries the name shown in alerts (the node name unless you change it), the agent's name, the Herdr session name, the workspace and pane numbers, and the random pairing ID that groups a host's notifications. If a node has no name, the name shown in alerts is the host's address, so name the node, or change the name shown in alerts, if you'd rather not send that. Nothing else about the host is sent. The service accepts nothing else, so terminal content, the agent's question and anything you type are never sent.</p>
   <p>For each host you turn alerts on for, the alert service stores:</p>
@@ -65,23 +85,28 @@
   <p>Agent, session, workspace and pane names pass through the service to Apple and are not saved. There is no history of alerts. The service sees the IP address of your phone and host when they connect; it keeps only a salted hash of it, for at most an hour, to limit abuse. Its logs record the request path, status and timing, with no IDs, names or IP addresses. It runs on AirHost, which is built on Cloudflare; the hosting provider may keep standard access logs under its own policy.</p>
   <p>Apple delivers every alert. Alerts are not end-to-end encrypted, so Apple can see what each one carries, as listed above. A test alert carries only the name shown in alerts and the pairing ID. On your iPhone, the two pairing keys are kept in the Keychain, on this device only, and are never synced to iCloud. On the host, the plugin lives in <code>~/.local/share/bellterm-alerts/</code> with a config file only your user can read, holding the pairing ID, the host's key and the service address.</p>
 
+  <h2>How we use it</h2>
+  <p>Crash reports and feedback are used to fix problems and decide what to build next. Usage statistics show which features are used and where connections fail. Alert data is used only to deliver your alerts. We don't sell any of it, use it for advertising, or share it for anyone else's purposes.</p>
+
   <h2>What Bellterm does not collect</h2>
   <ul>
-    <li>No account, email address, name or phone number.</li>
-    <li>No analytics, usage statistics, crash reporting or advertising SDK.</li>
+    <li>No account, email address, name or phone number, unless you write them in feedback.</li>
+    <li>No advertising SDK.</li>
     <li>No tracking across apps or websites, and no advertising identifier.</li>
-    <li>No location, contacts, camera, microphone or health data, and no access to your photo library: the system photo picker hands Bellterm only the image you choose.</li>
+    <li>No location, contacts, camera, microphone or health data, and no access to your photo library: the system photo picker hands Bellterm only the images you choose.</li>
   </ul>
 
   <h2>Where your traffic goes</h2>
-  <p>Bellterm opens an SSH connection to the host you typed, and through any jump host you typed, on the port you chose. That is all. There is no relay and no cloud account, so nothing you do in the app passes through a server we run. Self-hosted, end to end. Anytime Alerts are separate: the alert goes from the plugin on your host to our alert service and Apple, as described above.</p>
+  <p>Bellterm opens an SSH connection to the host you typed, and through any jump host you typed, on the port you chose. That is all. There is no relay and no cloud account, so nothing you do in a terminal passes through a server we run. Self-hosted, end to end. Separately, the iPhone and iPad app sends the crash reports, statistics and feedback described above, and Anytime Alerts go from the plugin on your host to our alert service and Apple.</p>
 
   <h2>Third parties</h2>
-  <p>No third party receives your data from Bellterm, except for Anytime Alerts when you turn them on: Apple delivers each alert, and AirHost, on Cloudflare, hosts the alert service. The app bundles open-source components that run entirely on your device and make no network requests of their own:</p>
+  <p>AirBuild hosts our crash reports, usage statistics, feedback and the alert service, and processes them only to provide those services to us; the alert service runs on AirHost, which is built on Cloudflare. Apple delivers each alert. The hosting providers may keep standard access logs, which include network addresses, under their own policies. No one else receives your data from Bellterm.</p>
+  <p>The app bundles open-source components. All but one run entirely on your device and make no network requests of their own:</p>
   <ul>
     <li><strong>libghostty-vt</strong>, the terminal emulator, with the simdutf library it includes.</li>
     <li><strong>Rust crates</strong> used for the SSH client and protocol: <code>herdr-client</code>, <code>herdr-protocol</code>, <code>rustix</code>, <code>base64</code>, <code>serde</code>.</li>
     <li><strong>Bundled fonts</strong>, including JetBrains Mono.</li>
+    <li><strong>PostHog’s iOS library</strong> (iPhone and iPad only), which sends the usage statistics above to AirBuild. It sends nothing to PostHog.</li>
   </ul>
   <p>Apple (iOS) and Google (Android) handle the system services the app uses, such as notifications, under their own policies. When you open a link from the app — this page, the support page, the source on GitHub, or a link in the terminal after you confirm it — your browser opens it, and that site's own policy applies.</p>
 
@@ -89,7 +114,8 @@
   <p>Bellterm asks for notifications so it can tell you when an agent needs input, including through Anytime Alerts. It asks for local network access so it can reach hosts on your local network. Both are optional; the app works without notifications. Nothing else is requested.</p>
 
   <h2>Keeping and deleting your data</h2>
-  <p>We hold no copy of your hosts, keys, passwords or terminal content, and there is no account to delete. The only data on our side is the Anytime Alerts record described above:</p>
+  <p>We hold no copy of your hosts, keys, passwords or terminal content, and there is no account to delete.</p>
+  <p>Anytime Alerts:</p>
   <ul>
     <li>Turn alerts off for a host and its record is deleted from the alert service at once, and the plugin and its config are removed from the host. If the host can't be reached, alerts stop at once and the plugin removes itself the next time it tries to send one.</li>
     <li>Forget This iPhone, in Settings → Alerts, deletes every record for your iPhone.</li>
@@ -97,6 +123,11 @@
     <li>Records not used for 90 days are deleted automatically.</li>
   </ul>
   <p>We keep no backups of the alert service. Its database is hosted on Cloudflare, which may keep a restore history of up to 30 days; after that, deleted records are gone for good.</p>
+  <p>Crash reports, usage statistics and feedback:</p>
+  <ul>
+    <li>Crash reports and feedback are kept while we need them to fix the app. To have feedback you sent deleted, email us and say roughly when you sent it; it is removed from our production servers within 30 days, and from backups when they expire, within 90 days.</li>
+    <li>Usage statistics carry no link to you, so we can't find or delete one person's events. Turning off Share usage statistics stops any more from being sent.</li>
+  </ul>
   <p>On your phone:</p>
   <ul>
     <li>Delete a host to remove its saved connection details.</li>
@@ -105,11 +136,14 @@
   </ul>
   <p>One caution: iOS can keep Keychain items after an app is deleted. If you want a saved password or private key gone for good, delete it in the app before you delete the app.</p>
 
+  <h2>Your choices</h2>
+  <p>Crash reports and usage statistics are on by default, each with its own switch in Settings. Feedback is sent only when you send it. Anytime Alerts are off until you turn them on, and you can turn them off at any time.</p>
+
   <h2>Changes</h2>
   <p>If this policy changes, the new version appears here with a new effective date.</p>
 
   <h2>Contact</h2>
-  <p>Privacy questions: <a href="mailto:fyibmsd+apple@gmail.com">fyibmsd+apple@gmail.com</a>. Bellterm is an independent, open-source project, not affiliated with Herdr.</p>
+  <p>Privacy questions and deletion requests: <a href="mailto:fyibmsd+apple@gmail.com">fyibmsd+apple@gmail.com</a>. Bellterm is an independent, open-source project, not affiliated with Herdr.</p>
 </main>
 
 <footer>

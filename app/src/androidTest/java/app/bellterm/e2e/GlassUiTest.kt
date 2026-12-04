@@ -336,20 +336,23 @@ class GlassUiTest {
         connection.chord(pane(), 'c'.code, KeyEvent.META_CTRL_ON)
     }
 
-    /** Adds [host] from the instrumentation arguments as a node, opens it, and trusts its key when vouched for. */
-    private fun connectHost(host: String) {
+    /** Adds [host] from the instrumentation arguments as a node and opens it. */
+    private fun openHost(host: String) {
         val args = InstrumentationRegistry.getArguments()
-        val port = args.getString("port") ?: "22"
-        val user = args.getString("user") ?: "root"
-
         need(By.res("add_node")).click()
         type("field:name", HOST_NODE)
         type("field:address", host)
-        type("field:user", user)
-        type("field:port", port)
+        type("field:user", args.getString("user") ?: "root")
+        type("field:port", args.getString("port") ?: "22")
         assertTrue(waitEnabled(By.res("save")))
         need(By.res("save")).click()
         need(By.res("node:$HOST_NODE")).click()
+    }
+
+    /** Opens [host] as [openHost] does, and trusts its key when vouched for. */
+    private fun connectHost(host: String) {
+        val args = InstrumentationRegistry.getArguments()
+        openHost(host)
 
         val settled = device.wait(
             Until.hasObject(By.res(Pattern.compile("session:state:Connected|session:state_card"))),
@@ -365,6 +368,33 @@ class GlassUiTest {
             need(By.res("session:primary_action")).click()
             need(By.res("session:state:Connected"), timeout = CONNECT_TIMEOUT)
         }
+    }
+
+    /**
+     * A host that takes the device's key and then asks a question of its own,
+     * as one with a one-time code does: `-e answer <text>` answers it.
+     */
+    @Test
+    fun t11_answersTheHostsQuestion() {
+        val args = InstrumentationRegistry.getArguments()
+        val host = args.getString("host")
+        val answer = args.getString("answer")
+        val fingerprint = args.getString("fingerprint")
+        assumeTrue("no host that asks a question given; skipping", host != null && answer != null && fingerprint != null)
+        openHost(host!!)
+        // Its key is new here. Trusting it connects again, and this time the host gets to ask.
+        need(By.res("session:state_card"), timeout = CONNECT_TIMEOUT)
+        assertTrue(device.hasObject(By.textContains(fingerprint!!)))
+        need(By.res("session:primary_action")).click()
+
+        val field = need(By.res("auth_prompt:answer"), "the host's question", CONNECT_TIMEOUT)
+        need(By.text(string(R.string.host_asks, "$host:${args.getString("port") ?: "22"}")))
+        shot("25_host_question")
+        field.text = answer
+        need(By.text(string(R.string.answer))).click()
+        need(By.res("session:state:Connected"), timeout = CONNECT_TIMEOUT)
+        assertFalse("the question is gone once answered", device.hasObject(By.res("auth_prompt:answer")))
+        shot("26_host_question_answered")
     }
 
     private fun deleteNode(name: String) {

@@ -50,8 +50,11 @@ loader only supports from Android 10.
   each connection. **Forget saved password** in the node editor, switching the
   node to key sign-in, or deleting the node removes it. When a host rejects a
   saved password, the session offers **Enter password** for that hop, and the
-  new password replaces the saved one. Hosts that ask through
-  keyboard-interactive get the same password.
+  new password replaces the saved one. A host that asks for the password
+  through keyboard-interactive gets the same one.
+- **One-time codes.** Whatever else a host asks while signing in, such as a
+  verification code after the password or after a key, is asked of you as the
+  connection is made. The answer goes to that host and is never saved.
 - **SSH config import.** Paste or choose your `~/.ssh/config`: every `Host`
   alias becomes a node, `HostName`/`User`/`Port`/`ServerAliveInterval` are
   applied with OpenSSH's first-value-wins rules (wildcard and negated `Host`
@@ -174,7 +177,7 @@ flowchart LR
 
 | Path | Responsibility |
 | --- | --- |
-| `native/src/ssh/` | Routes through jump hosts, host key pinning, key/certificate/password auth, bridge pump |
+| `native/src/ssh/` | Routes through jump hosts, host key pinning, key/certificate/password auth, a host's sign-in questions, bridge pump |
 | `native/src/config.rs` | The route document Kotlin sends, parsed into zeroizing types |
 | `native/src/keys.rs` | Key generation and import, certificate inspection |
 | `native/src/ssh_config.rs` | OpenSSH client configuration import |
@@ -339,6 +342,14 @@ workspace labelled `BELLTERM_LIVE_MACHINE_WORKSPACE`: it lists the host's
 machines, attaches to that one through the host, and checks that an
 unreachable target reports the host's `ssh` error. CI runs it with the host
 and the machine as two Herdr sessions behind one local sshd.
+
+`answers_the_hosts_question_to_sign_in` needs a host that takes the key and
+then asks a question through keyboard-interactive, as one with a one-time
+code does, with `BELLTERM_LIVE_ANSWER` set to the answer and
+`BELLTERM_LIVE_FINGERPRINT` to the host key's fingerprint: the question arrives
+as an event, its answer signs in, and declining it ends the attempt. CI runs
+it against an sshd whose PAM stack asks for the account's password after the
+key.
 
 Set `BELLTERM_LIVE_JUMP_PORT` to reach the target through a jump host on the
 same address, and `BELLTERM_LIVE_CERT` to a certificate for the key to sign in

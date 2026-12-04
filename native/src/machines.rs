@@ -42,7 +42,7 @@ exit 127"#
 /// half a minute once connected: call it from a background thread.
 pub fn list(route: Route) -> Result<Vec<Machine>> {
     let never = AtomicBool::new(false);
-    let remote = Remote::connect(route, &never)?;
+    let remote = Remote::connect(route, None, &never)?;
     let collect = Collect {
         timeout: TIMEOUT,
         limit: OUTPUT_LIMIT,

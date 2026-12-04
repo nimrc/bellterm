@@ -40,6 +40,10 @@ pub enum Error {
     NotReady,
     #[error("Herdr on this host cannot list saved machines")]
     NoMachineList,
+    #[error("no sign-in question is waiting for that answer")]
+    NoPrompt,
+    #[error("the host's sign-in question was not answered in time")]
+    PromptTimeout,
     #[error("system random source failed: {0}")]
     Random(getrandom::Error),
     #[error("{target} could not be reached from its jump host: {detail}")]

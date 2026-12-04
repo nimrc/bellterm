@@ -110,7 +110,7 @@ pub(crate) fn plain_text(bytes: &[u8]) -> String {
 /// background thread.
 pub fn run(route: Route) -> Result<Outcome> {
     let never = AtomicBool::new(false);
-    let remote = Remote::connect(route, &never)?;
+    let remote = Remote::connect(route, None, &never)?;
     let command = if is_posix(&remote, &never)? {
         format!("/bin/sh -c {}", shell_quote(&script()))
     } else {

@@ -27,6 +27,8 @@ const TIMEOUT: Duration = Duration::from_secs(20);
 
 #[path = "live/plugins.rs"]
 mod plugins;
+#[path = "live/ui_methods.rs"]
+mod ui_methods;
 
 /// Verify the CLI contract used by the picker against an explicitly selected
 /// installation. Every command has the sandbox's cleared, private environment.

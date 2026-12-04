@@ -89,7 +89,7 @@ fn read_when_written(path: &Path) -> String {
     }
 }
 
-fn enter() -> ClientPaneInputEvent {
+pub(super) fn enter() -> ClientPaneInputEvent {
     ClientPaneInputEvent::Key {
         code: ClientKeyCode::Enter,
         modifiers: 0,
@@ -158,7 +158,7 @@ impl Session {
         found.unwrap()
     }
 
-    fn error_code(&mut self, id: String) -> String {
+    pub(super) fn error_code(&mut self, id: String) -> String {
         let mut code = None;
         self.until("API error", |event| match event {
             ClientEvent::Response {

@@ -313,6 +313,7 @@ impl Session {
                     theme,
                     surface: None,
                     theme_sent: false,
+                    methods: Vec::new(),
                 }
                 .run(client.events, control_rx);
             })?;
@@ -432,27 +433,54 @@ impl Drop for Session {
     }
 }
 
-/// The endpoint methods the UI may invoke, parsed once at the JNI boundary.
+/// The endpoint methods the UI may invoke.
+const UI_METHODS: &[Method] = &[
+    // keep-sorted start
+    Method::LayoutSetSplitRatio,
+    Method::PaneClose,
+    Method::PaneCopySearch,
+    Method::PaneFocus,
+    Method::PaneFocusDirection,
+    Method::PaneLinkActivate,
+    Method::PaneLinkResolve,
+    Method::PaneRename,
+    Method::PaneScroll,
+    Method::PaneSplit,
+    Method::PaneSwap,
+    Method::PaneZoom,
+    Method::TabClose,
+    Method::TabCreate,
+    Method::TabFocus,
+    Method::TabMove,
+    Method::TabRename,
+    Method::WorkspaceClose,
+    Method::WorkspaceCreate,
+    Method::WorkspaceFocus,
+    Method::WorkspaceMove,
+    Method::WorkspaceRename,
+    Method::WorktreeCreate,
+    Method::WorktreeList,
+    Method::WorktreeOpen,
+    Method::WorktreeRemove,
+    // keep-sorted end
+];
+
+/// The [`UI_METHODS`] a daemon advertising `methods` accepts, by wire name.
+fn supported_methods(methods: &[String]) -> Vec<&'static str> {
+    UI_METHODS
+        .iter()
+        .filter(|method| method.advertised_in(methods))
+        .map(|method| method.as_str())
+        .collect()
+}
+
+/// A UI method by its wire name, parsed once at the JNI boundary.
 pub fn parse_method(name: &str) -> Result<Method> {
-    Ok(match name {
-        // keep-sorted start
-        "pane.close" => Method::PaneClose,
-        "pane.focus" => Method::PaneFocus,
-        "pane.rename" => Method::PaneRename,
-        "pane.scroll" => Method::PaneScroll,
-        "pane.split" => Method::PaneSplit,
-        "pane.zoom" => Method::PaneZoom,
-        "tab.close" => Method::TabClose,
-        "tab.create" => Method::TabCreate,
-        "tab.focus" => Method::TabFocus,
-        "tab.rename" => Method::TabRename,
-        "workspace.close" => Method::WorkspaceClose,
-        "workspace.create" => Method::WorkspaceCreate,
-        "workspace.focus" => Method::WorkspaceFocus,
-        "workspace.rename" => Method::WorkspaceRename,
-        // keep-sorted end
-        _ => return Err(Error::UnknownMethod(name.to_owned())),
-    })
+    UI_METHODS
+        .iter()
+        .copied()
+        .find(|method| method.as_str() == name)
+        .ok_or_else(|| Error::UnknownMethod(name.to_owned()))
 }
 
 /// The screen thread's state: everything libghostty touches stays here.
@@ -462,6 +490,8 @@ struct Pump {
     theme: Theme,
     surface: Option<Arc<PaneSurfaceFrame>>,
     theme_sent: bool,
+    /// The UI methods the daemon advertised when it welcomed this client.
+    methods: Vec<&'static str>,
 }
 
 impl Pump {
@@ -543,9 +573,12 @@ impl Pump {
 
     fn event(&mut self, screen: &mut Screen, event: ClientEvent) {
         match event {
-            ClientEvent::Connected(welcome) => self.shared.emit(UiEvent::Connected {
-                server_version: welcome.server_version.clone(),
-            }),
+            ClientEvent::Connected(welcome) => {
+                self.methods = supported_methods(&welcome.methods);
+                self.shared.emit(UiEvent::Connected {
+                    server_version: welcome.server_version,
+                });
+            }
             ClientEvent::Snapshot(snapshot) => {
                 *lock(&self.shared.boot) = Some(snapshot.boot_id.clone());
                 {
@@ -555,7 +588,7 @@ impl Pump {
                     }
                 }
                 self.send_theme();
-                match serde_json::to_string(&ShellView::from(&*snapshot)) {
+                match serde_json::to_string(&ShellView::new(&snapshot, &self.methods)) {
                     Ok(view) => {
                         *lock(&self.shared.view) = Some(view);
                         if !self.shared.view_fresh.swap(true, Ordering::AcqRel) {

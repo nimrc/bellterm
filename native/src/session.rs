@@ -9,7 +9,7 @@ use crate::{
     input::{self, Modifiers, Touch},
     render::RenderFrame,
     screen::Screen,
-    ssh::{self, Route},
+    ssh::{self, Answer, Prompt, Prompter, Route},
     theme::Theme,
     view::ShellView,
 };
@@ -25,11 +25,12 @@ use std::{
     path::PathBuf,
     sync::{
         Arc, Mutex, PoisonError,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
     thread,
     time::Duration,
 };
+use zeroize::Zeroizing;
 
 /// Rare events waiting for the UI; frames and snapshots never queue here.
 const EVENT_CAPACITY: usize = 64;
@@ -84,6 +85,13 @@ pub enum UiEvent {
     AuthRejected {
         hop: usize,
         host: String,
+    },
+    /// A host asks the user a question before it lets a hop sign in, such
+    /// as a one-time code. [`Session::answer_prompt`] or
+    /// [`Session::cancel_prompt`] takes `id`; connecting waits meanwhile.
+    AuthPrompt {
+        id: u64,
+        prompt: Prompt,
     },
     /// The host closed the bridge before any Herdr answered: none is
     /// installed where the bridge looks, or none could report its status.
@@ -188,6 +196,11 @@ impl UiEvent {
             Self::AuthRejected { hop, host } => {
                 json!({"type": "auth_rejected", "hop": hop, "host": host})
             }
+            Self::AuthPrompt { id, prompt } => json!({
+                "type": "auth_prompt", "id": id, "hop": prompt.hop, "host": prompt.host,
+                "name": prompt.name, "instructions": prompt.instructions,
+                "prompt": prompt.text, "echo": prompt.echo,
+            }),
             Self::HerdrMissing => json!({"type": "herdr_missing"}),
             Self::Disconnected { reason } => json!({"type": "disconnected", "reason": reason}),
         }
@@ -217,16 +230,73 @@ struct Shared {
     /// Set by the connector when the host's Herdr cannot serve this app;
     /// reported before the disconnect it causes.
     mismatch: Mutex<Option<VersionMismatch>>,
+    /// The host's question the UI has yet to answer.
+    prompt: Mutex<Option<Pending>>,
+    /// The ID of the last question asked.
+    prompts: AtomicU64,
+}
+
+struct Pending {
+    id: u64,
+    answer: Answer,
+}
+
+impl std::fmt::Debug for Pending {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Pending({})", self.id)
+    }
 }
 
 impl Shared {
+    fn new(events: Sender<UiEvent>) -> Self {
+        Self {
+            events,
+            frame: Mutex::default(),
+            frame_fresh: AtomicBool::default(),
+            view: Mutex::default(),
+            view_fresh: AtomicBool::default(),
+            boot: Mutex::default(),
+            targets: Mutex::default(),
+            refusal: Mutex::default(),
+            mismatch: Mutex::default(),
+            prompt: Mutex::default(),
+            prompts: AtomicU64::default(),
+        }
+    }
+
     fn emit(&self, event: UiEvent) {
-        if self
+        self.offer(event);
+    }
+
+    /// Whether the event reached the queue.
+    fn offer(&self, event: UiEvent) -> bool {
+        let sent = self
             .events
             .send_timeout(event, Duration::from_secs(1))
-            .is_err()
-        {
+            .is_ok();
+        if !sent {
             tracing::warn!("ui event dropped");
+        }
+        sent
+    }
+
+    /// Hand the question `id` asked its answer, or `None` to decline it.
+    fn settle_prompt(&self, id: u64, answer: Option<Zeroizing<String>>) -> Result<()> {
+        let pending = lock(&self.prompt).take_if(|pending| pending.id == id);
+        // Sending fails once sign-in has stopped waiting, as after its timeout.
+        pending
+            .and_then(|pending| pending.answer.send(answer).ok())
+            .ok_or(Error::NoPrompt)
+    }
+}
+
+impl Prompter for Shared {
+    fn ask(&self, prompt: Prompt, answer: Answer) {
+        let id = self.prompts.fetch_add(1, Ordering::Relaxed) + 1;
+        *lock(&self.prompt) = Some(Pending { id, answer });
+        // A question the UI never hears of is declined, not left to time out.
+        if !self.offer(UiEvent::AuthPrompt { id, prompt }) {
+            lock(&self.prompt).take();
         }
     }
 }
@@ -265,30 +335,21 @@ impl Session {
     /// [`UiEvent`]s.
     pub fn connect(config: Config) -> Result<Self> {
         let (events_tx, events) = bounded(EVENT_CAPACITY);
-        let shared = Arc::new(Shared {
-            events: events_tx,
-            frame: Mutex::default(),
-            frame_fresh: AtomicBool::default(),
-            view: Mutex::default(),
-            view_fresh: AtomicBool::default(),
-            boot: Mutex::default(),
-            targets: Mutex::default(),
-            refusal: Mutex::default(),
-            mismatch: Mutex::default(),
-        });
+        let shared = Arc::new(Shared::new(events_tx));
         let Config {
             route,
             options,
             theme,
         } = config;
         let connector_shared = shared.clone();
+        let prompter: Arc<dyn Prompter> = shared.clone();
         // The connector, not the target, decides how to reach the daemon;
         // the socket path is never opened.
         let client = herdr_client::connect_with_connector(
             ConnectTarget::Socket(PathBuf::from("ssh")),
             options,
             true,
-            move |_, stop| match ssh::open(route, stop) {
+            move |_, stop| match ssh::open(route, Some(prompter), stop) {
                 Ok(stream) => Ok(Transport::Remote(stream)),
                 Err(error) => {
                     if let Some(mismatch) = connector_mismatch(&error) {
@@ -414,6 +475,18 @@ impl Session {
         Ok(self
             .handle
             .request(&self.boot()?, parse_method(method)?, params)?)
+    }
+
+    /// Give a host the user's answer to the question `auth_prompt` event
+    /// `id` asked.
+    pub fn answer_prompt(&self, id: u64, answer: Zeroizing<String>) -> Result<()> {
+        self.shared.settle_prompt(id, Some(answer))
+    }
+
+    /// Decline the question `auth_prompt` event `id` asked, which ends the
+    /// connection attempt.
+    pub fn cancel_prompt(&self, id: u64) -> Result<()> {
+        self.shared.settle_prompt(id, None)
     }
 
     /// Have the host prove the link alive within a few seconds, as after the

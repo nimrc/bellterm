@@ -106,6 +106,7 @@ import app.bellterm.core.RenderFrame
 import app.bellterm.core.Tab
 import app.bellterm.data.AuthMethod
 import app.bellterm.data.Node
+import app.bellterm.ui.components.AuthPromptDialog
 import app.bellterm.ui.components.PasswordsDialog
 import app.bellterm.ui.glass.GlassButton
 import app.bellterm.ui.glass.GlassIconButton
@@ -162,6 +163,7 @@ fun SessionScreen(
     val state by connection.state.collectAsState()
     val view by connection.view.collectAsState()
     val frame by connection.frame.collectAsState()
+    val authPrompt by connection.authPrompt.collectAsState()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -446,6 +448,9 @@ fun SessionScreen(
 
     prompt?.let { current ->
         PromptDialog(current, connection) { prompt = null }
+    }
+    authPrompt?.let { asked ->
+        AuthPromptDialog(asked, onAnswer = { connection.answerPrompt(asked, it) }, onCancel = { connection.cancelPrompt(asked) })
     }
     askPasswords?.let { hops ->
         PasswordsDialog(

@@ -90,6 +90,9 @@
     <string name="password_not_stored">Used for this connection only; never saved.</string>
     <string name="remember_password">Remember password</string>
     <string name="password_saved_encrypted">Saved on this device, encrypted with a key held by the Android Keystore.</string>
+    <string name="host_asks">%1$s asks</string>
+    <string name="host_answer_not_stored">Your answer goes to this host only and is never saved.</string>
+    <string name="answer">Answer</string>
     <string name="password_saved_placeholder">Saved</string>
     <string name="password_saved_help">A password is saved. Type a new one to replace it.</string>
     <string name="password_unsaved_help">Saved encrypted on this device. Leave blank to be asked each time you connect.</string>

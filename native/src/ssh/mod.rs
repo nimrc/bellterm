@@ -10,12 +10,14 @@
 //! cannot run the POSIX bridge, so [`open`] then probes it through PowerShell
 //! and bridges the `herdr.exe` it finds over another channel. A route with a
 //! [`Route::relay`] runs every command one step further, through the last
-//! hop's own `ssh` to a machine its Herdr saved.
+//! hop's own `ssh` to a machine its Herdr saved. A host may ask the user
+//! questions while a hop signs in; a [`Prompter`] carries them, and the time
+//! the user takes to answer is not counted against the time setup may take.
 
 mod auth;
 
 use crate::{Error, Result, herdr_config};
-pub use auth::Credential;
+pub use auth::{Answer, Credential, Prompt, Prompter};
 use herdr_client::{
     Stream, answer_remote_bridge, answer_windows_bridge, relay_command, remote_bridge_command,
     windows_bridge_command, windows_probe_command,
@@ -28,7 +30,7 @@ use russh::{
 use std::{
     os::unix::net::UnixStream,
     sync::{
-        Arc, Mutex,
+        Arc, Mutex, PoisonError,
         atomic::{AtomicBool, Ordering},
         mpsc,
     },
@@ -36,7 +38,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-/// Connecting and authenticating every hop together may take this long.
+/// Connecting and authenticating every hop together may take this long, not
+/// counting the time the user takes to answer a host's questions.
 const SETUP_TIMEOUT: Duration = Duration::from_secs(30);
 const POLL: Duration = Duration::from_millis(100);
 
@@ -73,10 +76,14 @@ pub struct Route {
 
 /// Open the bridge to the route's Herdr and answer its discovery. Blocks, so
 /// it runs on herdr-client's I/O worker inside the connector; `stop` cancels.
-pub fn open(route: Route, stop: &AtomicBool) -> Result<Stream> {
+pub fn open(
+    route: Route,
+    prompter: Option<Arc<dyn Prompter>>,
+    stop: &AtomicBool,
+) -> Result<Stream> {
     let session = route.session.clone();
     let posix = remote_bridge_command(&session)?;
-    let remote = Remote::connect(route, stop)?;
+    let remote = Remote::connect(route, prompter, stop)?;
     remote.reach_relay(stop)?;
     match remote.bridge(posix, stop, answer_remote_bridge) {
         Err(Error::Client(herdr_client::Error::SshClosed)) => {}
@@ -152,8 +159,13 @@ enum Request {
 
 impl Remote {
     /// Connect and authenticate every hop. Blocks: call it from a background
-    /// thread; `stop` cancels.
-    pub fn connect(route: Route, stop: &AtomicBool) -> Result<Self> {
+    /// thread; `stop` cancels. Without a `prompter` a host's questions go
+    /// unanswered, except the one a stored password answers.
+    pub fn connect(
+        route: Route,
+        prompter: Option<Arc<dyn Prompter>>,
+        stop: &AtomicBool,
+    ) -> Result<Self> {
         if route.hops.is_empty() {
             return Err(Error::EmptyRoute);
         }
@@ -163,6 +175,8 @@ impl Remote {
         }
         let (requests, received) = tokio::sync::mpsc::unbounded_channel();
         let (ready, outcome) = mpsc::sync_channel(1);
+        let clock = Arc::new(Clock::default());
+        let setup = clock.clone();
         thread::Builder::new()
             .name("bellterm-ssh".into())
             .spawn(move || {
@@ -176,9 +190,9 @@ impl Remote {
                         return;
                     }
                 };
-                runtime.block_on(serve(route, received, ready));
+                runtime.block_on(serve(route, received, ready, prompter, &setup));
             })?;
-        wait(&outcome, stop, SETUP_TIMEOUT)?;
+        wait_on(&outcome, stop, SETUP_TIMEOUT, &clock)?;
         Ok(Self { requests, relay })
     }
 
@@ -264,6 +278,16 @@ impl Remote {
 
 /// Wait for the runtime thread's answer, at most `limit`.
 fn wait<T>(outcome: &mpsc::Receiver<Result<T>>, stop: &AtomicBool, limit: Duration) -> Result<T> {
+    wait_on(outcome, stop, limit, &Clock::default())
+}
+
+/// Wait for the runtime thread's answer, at most `limit` on `clock`.
+fn wait_on<T>(
+    outcome: &mpsc::Receiver<Result<T>>,
+    stop: &AtomicBool,
+    limit: Duration,
+    clock: &Clock,
+) -> Result<T> {
     let started = Instant::now();
     loop {
         if stop.load(Ordering::Acquire) {
@@ -271,9 +295,73 @@ fn wait<T>(outcome: &mpsc::Receiver<Result<T>>, stop: &AtomicBool, limit: Durati
         }
         match outcome.recv_timeout(POLL) {
             Ok(result) => return result,
-            Err(mpsc::RecvTimeoutError::Timeout) if started.elapsed() < limit => {}
+            Err(mpsc::RecvTimeoutError::Timeout) if !clock.left(started, limit).is_zero() => {}
             Err(mpsc::RecvTimeoutError::Timeout) => return Err(Error::Timeout),
             Err(mpsc::RecvTimeoutError::Disconnected) => return Err(Error::SshClosed),
+        }
+    }
+}
+
+/// Measures one setup without the time spent waiting for the user, who may
+/// take far longer over a one-time code than a host may take to answer. Made
+/// as the setup starts, so every wait it records falls inside what it times.
+#[derive(Debug, Default)]
+struct Clock(Mutex<Waits>);
+
+#[derive(Debug, Default)]
+struct Waits {
+    /// Finished waits, added up.
+    total: Duration,
+    /// When the wait under way began.
+    since: Option<Instant>,
+}
+
+impl Clock {
+    fn waits(&self) -> std::sync::MutexGuard<'_, Waits> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// How much of `limit` work begun at `started` has left.
+    fn left(&self, started: Instant, limit: Duration) -> Duration {
+        let waits = self.waits();
+        let waited = waits.total + waits.since.map_or(Duration::ZERO, |since| since.elapsed());
+        limit.saturating_sub(started.elapsed().saturating_sub(waited))
+    }
+
+    /// Await the user's `answer`, however that ends, off the clock.
+    async fn waiting<T>(&self, answer: impl Future<Output = T>) -> T {
+        struct Resume<'a>(&'a Clock);
+        impl Drop for Resume<'_> {
+            fn drop(&mut self) {
+                let mut waits = self.0.waits();
+                if let Some(since) = waits.since.take() {
+                    waits.total += since.elapsed();
+                }
+            }
+        }
+        self.waits().since = Some(Instant::now());
+        let _resume = Resume(self);
+        answer.await
+    }
+
+    /// `work`'s output, or `None` once it has taken `limit` or is no longer
+    /// `wanted`.
+    async fn limit<T>(
+        &self,
+        limit: Duration,
+        wanted: impl Fn() -> bool,
+        work: impl Future<Output = T>,
+    ) -> Option<T> {
+        let started = Instant::now();
+        let mut work = std::pin::pin!(work);
+        loop {
+            let left = self.left(started, limit);
+            if left.is_zero() || !wanted() {
+                return None;
+            }
+            if let Ok(output) = tokio::time::timeout(left.min(POLL), work.as_mut()).await {
+                return Some(output);
+            }
         }
     }
 }
@@ -282,14 +370,20 @@ async fn serve(
     route: Route,
     mut requests: tokio::sync::mpsc::UnboundedReceiver<Request>,
     ready: mpsc::SyncSender<Result<()>>,
+    prompter: Option<Arc<dyn Prompter>>,
+    clock: &Clock,
 ) {
-    let handles = match tokio::time::timeout(SETUP_TIMEOUT, start(route)).await {
-        Ok(Ok(handles)) => handles,
-        Ok(Err(error)) => {
+    let setup = start(route, prompter.as_deref(), clock);
+    // The caller holds the only sender until setup is done, so a closed
+    // channel means it gave up: the user cancelled, perhaps at a question.
+    let wanted = || !requests.is_closed();
+    let handles = match clock.limit(SETUP_TIMEOUT, wanted, setup).await {
+        Some(Ok(handles)) => handles,
+        Some(Err(error)) => {
             let _ = ready.send(Err(error));
             return;
         }
-        Err(_) => {
+        None => {
             let _ = ready.send(Err(Error::Timeout));
             return;
         }
@@ -389,7 +483,11 @@ async fn gather(mut channel: russh::Channel<client::Msg>, collect: Collect) -> O
 type Session = Handle<Verifier>;
 
 /// Connect and authenticate every hop.
-async fn start(route: Route) -> Result<Vec<Session>> {
+async fn start(
+    route: Route,
+    prompter: Option<&dyn Prompter>,
+    clock: &Clock,
+) -> Result<Vec<Session>> {
     let config = Arc::new(client::Config {
         keepalive_interval: route.keepalive,
         keepalive_max: 4,
@@ -441,7 +539,7 @@ async fn start(route: Route) -> Result<Vec<Session>> {
             }
             Err(error) => return Err(error.into()),
         };
-        auth::authenticate(&mut session, &hop, index).await?;
+        auth::authenticate(&mut session, &hop, index, prompter, clock).await?;
         previous = hop.address();
         sessions.push(session);
     }
@@ -483,3 +581,7 @@ impl client::Handler for Verifier {
 pub fn fingerprint(key: &PublicKey) -> String {
     key.fingerprint(HashAlg::Sha256).to_string()
 }
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
+mod tests;

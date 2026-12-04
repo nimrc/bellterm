@@ -93,7 +93,9 @@ jobs:
 
   # Issue #29: Herdr's own client switches to the machines its host saved with
   # `herdr machine add`; Bellterm lists them and attaches through the host's
-  # ssh. Host and machine are two Herdr sessions behind one local sshd.
+  # ssh. Host and machine are two Herdr sessions behind one local sshd. A
+  # second sshd takes a key and then asks a question of its own, as a host
+  # with a one-time code does; the app puts it to the user.
   saved-machine:
     name: Saved machine through its host
     needs: android
@@ -126,6 +128,21 @@ jobs:
             "PidFile $HOME/sshd/pid" 'UsePAM no' 'PasswordAuthentication no' 'StrictModes no' > ~/sshd/config
           /usr/sbin/sshd -f ~/sshd/config -E ~/sshd/log
           ssh-keyscan -p 2222 -t ed25519 127.0.0.1 >> ~/.ssh/known_hosts 2> /dev/null
+          # The asking sshd: after the key, its PAM stack asks for the account's
+          # password. sshd names its PAM service after its executable, and
+          # only root may check a password.
+          ANSWER="Bt-$(openssl rand -hex 12)"
+          echo "::add-mask::$ANSWER"
+          echo "$(id -un):$ANSWER" | sudo chpasswd
+          sudo ln -s /usr/sbin/sshd /usr/local/sbin/sshd-asks
+          printf '%s\n' 'auth required pam_unix.so' 'account required pam_permit.so' 'session required pam_permit.so' \
+            | sudo tee /etc/pam.d/sshd-asks > /dev/null
+          printf '%s\n' 'Port 2223' 'ListenAddress 127.0.0.1' "HostKey $HOME/sshd/host" \
+            "PidFile $HOME/sshd/asks.pid" 'UsePAM yes' 'PasswordAuthentication no' 'StrictModes no' \
+            'AuthenticationMethods publickey,keyboard-interactive' \
+            "AuthorizedKeysFile $HOME/.ssh/authorized_keys" > ~/sshd/asks_config
+          sudo /usr/local/sbin/sshd-asks -f ~/sshd/asks_config -E "$HOME/sshd/asks.log"
+          echo "ANSWER=$ANSWER" >> "$GITHUB_ENV"
           curl -fsSL https://herdr.dev/install.sh | sh
           export PATH="$HOME/.local/bin:$PATH"
           herdr machine add "ssh://$(id -un)@127.0.0.1:2222" --remote-session machine --label b-machine < /dev/null
@@ -143,6 +160,13 @@ jobs:
           export BELLTERM_LIVE_MACHINE=b-machine BELLTERM_LIVE_MACHINE_WORKSPACE=on-b
           chmod +x live/live_ssh
           RUST_BACKTRACE=1 live/live_ssh --ignored --nocapture --exact attaches_to_a_saved_machine_through_its_host
+
+      - name: Answer the question a host asks after the key
+        run: |
+          export BELLTERM_LIVE_HOST=127.0.0.1 BELLTERM_LIVE_PORT=2223 BELLTERM_LIVE_USER="$(id -un)"
+          export BELLTERM_LIVE_KEY="$HOME/bellterm-key"
+          export BELLTERM_LIVE_FINGERPRINT="$FINGERPRINT" BELLTERM_LIVE_ANSWER="$ANSWER"
+          RUST_BACKTRACE=1 live/live_ssh --ignored --nocapture --exact answers_the_hosts_question_to_sign_in
 
       - name: Enable KVM
         run: |
@@ -170,7 +194,9 @@ jobs:
           instrument -e publish_key 1 -e class "$test#t0_publishesDeviceKey" || exit 1
           adb shell cat /sdcard/Android/data/app.bellterm/files/e2e/device.pub >> ~/.ssh/authorized_keys
           instrument -e host 10.0.2.2 -e port 2222 -e user "$(id -un)" -e fingerprint "$FINGERPRINT" \
-            -e machine b-machine -e machine_workspace on-b -e class "$test#t8_switchesToSavedMachine,$test#t9_changelogListsReleases,$test#t10_shiftLatchesForTheNextKey"
+            -e machine b-machine -e machine_workspace on-b -e class "$test#t8_switchesToSavedMachine,$test#t9_changelogListsReleases,$test#t10_shiftLatchesForTheNextKey" || exit 1
+          instrument -e host 10.0.2.2 -e port 2223 -e user "$(id -un)" -e fingerprint "$FINGERPRINT" \
+            -e answer "$ANSWER" -e class "$test#t11_answersTheHostsQuestion"
           SCRIPT
 
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -193,6 +219,7 @@ jobs:
         if: failure()
         run: |
           cat ~/sshd/log || true
+          sudo cat ~/sshd/asks.log || true
           cat ~/herdr-host.log || true
           PATH="$HOME/.local/bin:$PATH" herdr machine status --json || true
 

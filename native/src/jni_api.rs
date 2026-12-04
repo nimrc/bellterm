@@ -457,6 +457,42 @@ pub extern "system" fn Java_app_bellterm_core_Native_request<'local>(
     .resolve::<ThrowIo>()
 }
 
+/// The ID an `auth_prompt` event carried; they start at one.
+fn prompt_id(value: jlong) -> u64 {
+    u64::try_from(value).unwrap_or(0)
+}
+
+/// Answer the question an `auth_prompt` event asked. The answer may be a
+/// secret: it is parsed into a zeroizing string and not kept. One for a
+/// question no longer waiting is dropped.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_bellterm_core_Native_answerPrompt<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    id: jlong,
+    prompt: jlong,
+    answer: JString<'local>,
+) {
+    env.with_env(|env| -> Result<_> {
+        let answer = Zeroizing::new(string(env, &answer)?);
+        session(id)?.answer_prompt(prompt_id(prompt), answer)
+    })
+    .resolve::<DropInput>()
+}
+
+/// Decline the question an `auth_prompt` event asked, which ends the
+/// connection attempt.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_bellterm_core_Native_cancelPrompt<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    id: jlong,
+    prompt: jlong,
+) {
+    env.with_env(|_| -> Result<_> { session(id)?.cancel_prompt(prompt_id(prompt)) })
+        .resolve::<DropInput>()
+}
+
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_app_bellterm_core_Native_setTheme<'local>(
     mut env: EnvUnowned<'local>,

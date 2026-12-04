@@ -47,6 +47,34 @@ class Connection(val node: Node) {
         }
     }
 
+    /**
+     * A question [host], hop number [hop] of the route, asks before it lets
+     * the sign-in through, such as a one-time code. [name], [instructions]
+     * and [text] are the host's own words; [echo] says whether the answer may
+     * be shown while typed.
+     */
+    data class AuthPrompt(
+        val id: Long,
+        val hop: Int,
+        val host: String,
+        val name: String,
+        val instructions: String,
+        val text: String,
+        val echo: Boolean,
+    ) {
+        companion object {
+            fun parse(event: JSONObject) = AuthPrompt(
+                id = event.optLong("id"),
+                hop = event.optInt("hop"),
+                host = event.optString("host"),
+                name = event.optString("name"),
+                instructions = event.optString("instructions"),
+                text = event.optString("prompt"),
+                echo = event.optBoolean("echo"),
+            )
+        }
+    }
+
     sealed interface Event {
         data class Notification(val title: String, val body: String?, val attention: Boolean, val pane: String?) : Event
         data class Clipboard(val text: String) : Event
@@ -62,6 +90,10 @@ class Connection(val node: Node) {
     val frame: StateFlow<RenderFrame?> = _frame
     private val _events = MutableSharedFlow<Event>(extraBufferCapacity = 32)
     val events: SharedFlow<Event> = _events
+    private val _authPrompt = MutableStateFlow<AuthPrompt?>(null)
+
+    /** The question a host is waiting on while connecting, if any. */
+    val authPrompt: StateFlow<AuthPrompt?> = _authPrompt
 
     @Volatile
     private var id = 0L
@@ -113,7 +145,11 @@ class Connection(val node: Node) {
                     // A resize before the first snapshot had no boot to carry.
                     if (first) grid?.let { g -> Native.resize(session, g[0], g[1], g[2], g[3]) }
                 }
-                "connected" -> _state.value = State.Connected(event.optString("server_version"))
+                "connected" -> {
+                    _authPrompt.value = null
+                    _state.value = State.Connected(event.optString("server_version"))
+                }
+                "auth_prompt" -> _authPrompt.value = AuthPrompt.parse(event)
                 "notification" -> _events.tryEmit(
                     Event.Notification(
                         event.optString("title"),
@@ -158,6 +194,7 @@ class Connection(val node: Node) {
     }
 
     private fun finish(session: Long) {
+        _authPrompt.value = null
         Native.disconnect(session)
         if (id == session) id = 0
     }
@@ -167,6 +204,7 @@ class Connection(val node: Node) {
 
     fun close() {
         closed = true
+        _authPrompt.value = null
         val session = id
         id = 0
         if (session != 0L) Native.disconnect(session)
@@ -197,6 +235,18 @@ class Connection(val node: Node) {
     fun resize(cols: Int, rows: Int, cellWidth: Int, cellHeight: Int) {
         grid = intArrayOf(cols, rows, cellWidth, cellHeight)
         live().takeIf { it != 0L }?.let { Native.resize(it, cols, rows, cellWidth, cellHeight) }
+    }
+
+    /** Gives the host [answer] to [prompt]; connecting goes on, and the host may ask again. */
+    fun answerPrompt(prompt: AuthPrompt, answer: String) {
+        if (!_authPrompt.compareAndSet(prompt, null)) return
+        live().takeIf { it != 0L }?.let { Native.answerPrompt(it, prompt.id, answer) }
+    }
+
+    /** Declines [prompt], which ends the connection attempt. */
+    fun cancelPrompt(prompt: AuthPrompt) {
+        if (!_authPrompt.compareAndSet(prompt, null)) return
+        live().takeIf { it != 0L }?.let { Native.cancelPrompt(it, prompt.id) }
     }
 
     fun setTheme(themeJson: String) {

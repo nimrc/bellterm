@@ -9,7 +9,9 @@
 //! `attaches_to_a_saved_machine_through_its_host` needs the host's Herdr to
 //! have saved the machine `BELLTERM_LIVE_MACHINE` with `herdr machine add`,
 //! and that machine's session to have a workspace labelled
-//! `BELLTERM_LIVE_MACHINE_WORKSPACE`.
+//! `BELLTERM_LIVE_MACHINE_WORKSPACE`. `answers_the_hosts_question_to_sign_in`
+//! needs a host that asks one question after the key, answered by
+//! `BELLTERM_LIVE_ANSWER`, with the key `BELLTERM_LIVE_FINGERPRINT`.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use bellterm::{
@@ -290,4 +292,46 @@ fn attaches_to_a_saved_machine_through_its_host() {
         "{}",
         event.to_json()
     );
+}
+
+/// A host that takes the key and then asks a question of its own, as one
+/// with a one-time code does: the question reaches the UI as an event, its
+/// answer signs in, and declining it ends the attempt.
+#[test]
+#[ignore = "needs an SSH server that asks a question after the key; see README.md"]
+fn answers_the_hosts_question_to_sign_in() {
+    let pinned = Some(var("BELLTERM_LIVE_FINGERPRINT"));
+    let question = |session: &Session| {
+        let asked = wait(session, "the host's question", |e| {
+            matches!(e, UiEvent::AuthPrompt { .. })
+        });
+        let UiEvent::AuthPrompt { id, prompt } = asked else {
+            unreachable!()
+        };
+        assert_eq!(prompt.hop, 0);
+        assert!(
+            prompt
+                .host
+                .ends_with(&format!(":{}", var("BELLTERM_LIVE_PORT")))
+        );
+        assert!(!prompt.text.is_empty());
+        id
+    };
+
+    let session = Session::connect(config(pinned.clone(), None)).unwrap();
+    let id = question(&session);
+    let answer = Zeroizing::new(var("BELLTERM_LIVE_ANSWER"));
+    session.answer_prompt(id, answer.clone()).unwrap();
+    assert!(session.answer_prompt(id, answer).is_err(), "answered twice");
+    wait(&session, "connected", |e| {
+        matches!(e, UiEvent::Connected { .. })
+    });
+    echo_round_trip(&session, "question");
+
+    let declined = Session::connect(config(pinned, None)).unwrap();
+    let id = question(&declined);
+    declined.cancel_prompt(id).unwrap();
+    wait(&declined, "the end of the attempt", |e| {
+        matches!(e, UiEvent::Disconnected { .. })
+    });
 }

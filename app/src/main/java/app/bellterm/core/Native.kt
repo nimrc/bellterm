@@ -71,6 +71,12 @@ object Native {
     /** Invokes an endpoint method; returns the request ID. */
     external fun request(id: Long, method: String, paramsJson: String): String
 
+    /** Answers the question `auth_prompt` event [prompt] asked; one no longer waiting is ignored. */
+    external fun answerPrompt(id: Long, prompt: Long, answer: String)
+
+    /** Declines that question, which ends the connection attempt. */
+    external fun cancelPrompt(id: Long, prompt: Long)
+
     external fun setTheme(id: Long, themeJson: String)
 
     external fun selectionText(id: Long, startColumn: Int, startRow: Int, endColumn: Int, endRow: Int): String

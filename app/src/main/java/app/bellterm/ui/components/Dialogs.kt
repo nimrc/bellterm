@@ -23,12 +23,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.bellterm.R
+import app.bellterm.core.Connection
 import app.bellterm.data.Node
 import app.bellterm.ui.glass.GlassAlertDialog
 import app.bellterm.ui.glass.GlassButton
@@ -155,5 +158,41 @@ fun PasswordsDialog(hops: List<Node>, onConnect: (Map<String, String>, Boolean) 
             ) { Text(stringResource(R.string.connect)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+    )
+}
+
+/**
+ * A question a host asks before it lets a sign-in through, such as a one-time
+ * code. The words below the title are the host's own, so the title says whose
+ * they are. An empty answer is allowed: some hosts ask only to be confirmed.
+ */
+@Composable
+fun AuthPromptDialog(prompt: Connection.AuthPrompt, onAnswer: (String) -> Unit, onCancel: () -> Unit) {
+    // Keyed by the question, so the host's next one starts empty.
+    var answer by remember(prompt.id) { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(prompt.id) { focus.requestFocus() }
+    GlassAlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(R.string.host_asks, prompt.host)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(prompt.name, prompt.instructions, prompt.text).filter { it.isNotBlank() }.forEach { Text(it) }
+                GlassField(
+                    answer, { answer = it },
+                    singleLine = true,
+                    visualTransformation = if (prompt.echo) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = if (prompt.echo) KeyboardType.Text else KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("auth_prompt:answer"),
+                )
+                Text(
+                    stringResource(R.string.host_answer_not_stored),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onAnswer(answer) }) { Text(stringResource(R.string.answer)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(android.R.string.cancel)) } },
     )
 }

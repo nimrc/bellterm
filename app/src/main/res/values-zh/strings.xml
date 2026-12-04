@@ -89,6 +89,9 @@
     <string name="password_not_stored">仅用于本次连接，不会保存。</string>
     <string name="remember_password">记住密码</string>
     <string name="password_saved_encrypted">保存在本设备上，使用 Android Keystore 中的密钥加密。</string>
+    <string name="host_asks">%1$s 的提问</string>
+    <string name="host_answer_not_stored">回答只发给这台主机，不会保存。</string>
+    <string name="answer">回答</string>
     <string name="password_saved_placeholder">已保存</string>
     <string name="password_saved_help">已保存密码。输入新密码可替换它。</string>
     <string name="password_unsaved_help">加密保存在本设备上。留空则每次连接时询问。</string>

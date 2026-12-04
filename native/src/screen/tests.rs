@@ -1,6 +1,9 @@
 use super::*;
 use crate::vt::tests::frame;
-use herdr_client::protocol::{CursorState, PaneSurfacePane};
+use herdr_client::protocol::{
+    CursorState, PaneSurfacePane, PaneSurfaceScrollMetrics, PaneSurfaceSplit,
+    PaneSurfaceSplitDirection, SurfaceRect,
+};
 
 fn surface(frame: FrameData) -> PaneSurfaceFrame {
     PaneSurfaceFrame {
@@ -64,6 +67,30 @@ fn surfaces_round_trip_through_ghostty() {
     assert_eq!(shown.background, argb(Theme::DARK.background));
     assert_eq!(shown.panes.len(), 1);
     assert!(shown.panes[0].focused);
+}
+
+#[test]
+fn a_frame_keeps_what_the_daemon_says_of_panes_and_splits() {
+    let mut screen = Screen::new(Theme::DARK).unwrap();
+    let mut surface = surface(frame(&["ab", "cd"]));
+    surface.panes[0].content_revision = 9;
+    surface.panes[0].scroll = Some(PaneSurfaceScrollMetrics {
+        offset_from_bottom: 3,
+        max_offset_from_bottom: 40,
+        viewport_rows: 2,
+    });
+    let area = surface.panes[0].rect;
+    surface.splits = vec![PaneSurfaceSplit {
+        direction: PaneSurfaceSplitDirection::Vertical,
+        pos: 1,
+        area,
+        hit_rect: area,
+        path: vec![true],
+    }];
+    let shown = screen.show(&surface).unwrap();
+    assert_eq!(shown.panes, [Pane::from(&surface.panes[0])]);
+    assert_eq!(shown.panes[0].content_revision, 9);
+    assert_eq!(shown.splits, [Split::from(&surface.splits[0])]);
 }
 
 #[test]

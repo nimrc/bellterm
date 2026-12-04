@@ -1,6 +1,12 @@
 //! What the Kotlin view draws: style runs read back from libghostty's render
-//! state, plus the pane geometry that hit testing needs, packed into one
-//! little-endian buffer so a frame crosses JNI as a single byte array.
+//! state, plus what the daemon says of the panes and splits under them: the
+//! geometry hit testing needs, and what a request about a pane's content or
+//! a split's size has to name. All of it is packed into one little-endian
+//! buffer so a frame crosses JNI as a single byte array.
+
+use herdr_client::protocol::{
+    PaneSurfacePane, PaneSurfaceSplit, PaneSurfaceSplitDirection, SurfaceRect,
+};
 
 /// Bits of [`Run::flags`]. Kotlin mirrors these in `RenderFrame.kt`.
 pub mod flags {
@@ -19,7 +25,7 @@ pub mod flags {
 }
 
 /// Bumped whenever the packed layout changes.
-pub const FORMAT_VERSION: u32 = 1;
+pub const FORMAT_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Run {
@@ -58,6 +64,28 @@ pub struct Rect {
     pub height: u16,
 }
 
+impl From<SurfaceRect> for Rect {
+    fn from(rect: SurfaceRect) -> Self {
+        Self {
+            x: rect.x,
+            y: rect.y,
+            width: rect.width,
+            height: rect.height,
+        }
+    }
+}
+
+/// Where a pane's viewport sits in its scrollback, in rows. The scrollback
+/// row at the top of the viewport is `max_offset_from_bottom -
+/// offset_from_bottom`, which is how the rows `pane.copy_search` answers in
+/// become rows on screen; `pane.scroll` takes a new `offset_from_bottom`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Scroll {
+    pub offset_from_bottom: u32,
+    pub max_offset_from_bottom: u32,
+    pub viewport_rows: u32,
+}
+
 /// A pane's content area in surface cells.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pane {
@@ -66,6 +94,71 @@ pub struct Pane {
     pub focused: bool,
     pub mouse_reporting: bool,
     pub alternate_screen: bool,
+    /// Which content the frame shows. A request that names it, as
+    /// `pane.copy_search` must, is refused once the pane has moved on.
+    pub content_revision: u64,
+    pub scroll: Option<Scroll>,
+}
+
+impl From<&PaneSurfacePane> for Pane {
+    fn from(pane: &PaneSurfacePane) -> Self {
+        // Search addresses rows as `u32`, so nothing past that is reachable.
+        let rows = |rows: u64| u32::try_from(rows).unwrap_or(u32::MAX);
+        Self {
+            id: pane.pane_id.clone(),
+            rect: pane.inner_rect.into(),
+            focused: pane.focused,
+            mouse_reporting: pane.mouse_reporting,
+            alternate_screen: pane.alternate_screen_active,
+            content_revision: pane.content_revision,
+            scroll: pane.scroll.map(|scroll| Scroll {
+                offset_from_bottom: rows(scroll.offset_from_bottom),
+                max_offset_from_bottom: rows(scroll.max_offset_from_bottom),
+                viewport_rows: rows(scroll.viewport_rows),
+            }),
+        }
+    }
+}
+
+/// How a split lays out its two parts, in the words of Herdr's API.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SplitDirection {
+    /// Side by side, the second part to the right.
+    Right,
+    /// One above the other, the second part below.
+    Down,
+}
+
+/// The divider between the two parts of a split in the tab's layout, for
+/// resizing it: `layout.set_split_ratio` takes `path` and, as its ratio, how
+/// far along `area` the second part should begin.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Split {
+    /// The way down from the tab's root split to this one: at each split on
+    /// it, `false` for its first part and `true` for its second.
+    pub path: Vec<bool>,
+    pub direction: SplitDirection,
+    /// The column (`Right`) or row (`Down`) where the second part begins.
+    pub position: u16,
+    /// The cells the two parts cover together.
+    pub area: Rect,
+    /// The cells around the divider that take hold of it.
+    pub handle: Rect,
+}
+
+impl From<&PaneSurfaceSplit> for Split {
+    fn from(split: &PaneSurfaceSplit) -> Self {
+        Self {
+            path: split.path.clone(),
+            direction: match split.direction {
+                PaneSurfaceSplitDirection::Horizontal => SplitDirection::Right,
+                PaneSurfaceSplitDirection::Vertical => SplitDirection::Down,
+            },
+            position: split.pos,
+            area: split.area.into(),
+            handle: split.hit_rect.into(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -77,6 +170,7 @@ pub struct RenderFrame {
     pub background: u32,
     pub cursor_color: u32,
     pub panes: Vec<Pane>,
+    pub splits: Vec<Split>,
     /// The popup's area, when one is open; input goes to it, not a pane.
     pub popup: Option<Rect>,
     pub runs: Vec<Run>,
@@ -151,9 +245,30 @@ impl RenderFrame {
             out.push(
                 u8::from(pane.focused)
                     | (u8::from(pane.mouse_reporting) << 1)
-                    | (u8::from(pane.alternate_screen) << 2),
+                    | (u8::from(pane.alternate_screen) << 2)
+                    | (u8::from(pane.scroll.is_some()) << 3),
             );
+            out.extend_from_slice(&pane.content_revision.to_le_bytes());
+            if let Some(scroll) = pane.scroll {
+                put32(&mut out, scroll.offset_from_bottom);
+                put32(&mut out, scroll.max_offset_from_bottom);
+                put32(&mut out, scroll.viewport_rows);
+            }
             put_str(&mut out, &pane.id);
+        }
+        put16(
+            &mut out,
+            u16::try_from(self.splits.len()).unwrap_or(u16::MAX),
+        );
+        for split in self.splits.iter().take(usize::from(u16::MAX)) {
+            out.push(split.direction as u8);
+            put16(&mut out, split.position);
+            put_rect(&mut out, split.area);
+            put_rect(&mut out, split.handle);
+            // No layout nests anywhere near this deep.
+            let path = &split.path[..split.path.len().min(usize::from(u8::MAX))];
+            out.push(path.len() as u8);
+            out.extend(path.iter().map(|second| u8::from(*second)));
         }
         put32(&mut out, u32::try_from(self.runs.len()).unwrap_or(u32::MAX));
         for run in &self.runs {

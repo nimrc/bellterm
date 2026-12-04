@@ -33,7 +33,7 @@
 
 <main class="wrap doc">
   <h1>Privacy policy</h1>
-  <p class="meta">Effective RELEASE_DATE_EN</p>
+  <p class="meta">Effective 4 December 2026</p>
 
   <div class="summary">
     <p>Bellterm has no accounts. The app connects your phone straight to SSH hosts you enter yourself — your own machine, a jump host you choose. Everything it saves stays on your phone. The one exception is Anytime Alerts, an optional iPhone feature that is off until you turn it on: it passes a short “an agent is waiting” alert through our alert service and Apple, and never terminal content.</p>
@@ -45,7 +45,8 @@
     <li><strong>Passwords.</strong> A password you choose to save for a host goes to the iOS Keychain (on Android, encrypted with a key held by the Android Keystore). It is readable only on this device, only after first unlock, and is never synced to iCloud.</li>
     <li><strong>SSH keys.</strong> The Ed25519 key the app generates on first launch, and any key you import, sit in the same protected storage. Key names and fingerprints are kept in a separate protected file.</li>
     <li><strong>Settings and fonts.</strong> Your theme, font size and haptics choices, and any font you import.</li>
-    <li><strong>Terminal content.</strong> Kept in memory for the session only. It is not written to storage, and it is gone when you disconnect or quit.</li>
+    <li><strong>Terminal content.</strong> Kept in memory for the session only, along with Git diffs and scrollback search results the app shows. It is not written to storage, and it is gone when you disconnect or quit.</li>
+    <li><strong>Images you upload.</strong> On iPhone and iPad you can send an image from Photos, Files or the clipboard to the host. Bellterm reads only the image you pick, and only when you pick it; it doesn't save a copy on the phone. The file goes over SSH, unchanged, to a private temporary folder on the host that only your user can read, and the host's own cleanup of temporary files removes it. Because it is sent unchanged, any metadata in the photo, such as where it was taken, goes with it.</li>
   </ul>
 
   <h2>What stays on your host</h2>
@@ -69,7 +70,7 @@
     <li>No account, email address, name or phone number.</li>
     <li>No analytics, usage statistics, crash reporting or advertising SDK.</li>
     <li>No tracking across apps or websites, and no advertising identifier.</li>
-    <li>No location, contacts, photos, camera, microphone or health data.</li>
+    <li>No location, contacts, camera, microphone or health data, and no access to your photo library: the system photo picker hands Bellterm only the image you choose.</li>
   </ul>
 
   <h2>Where your traffic goes</h2>
@@ -82,7 +83,7 @@
     <li><strong>Rust crates</strong> used for the SSH client and protocol: <code>herdr-client</code>, <code>herdr-protocol</code>, <code>rustix</code>, <code>base64</code>, <code>serde</code>.</li>
     <li><strong>Bundled fonts</strong>, including JetBrains Mono.</li>
   </ul>
-  <p>Apple (iOS) and Google (Android) handle the system services the app uses, such as notifications, under their own policies. When you tap a link from the app — this page, the support page, the source on GitHub — your browser opens it, and that site's own policy applies.</p>
+  <p>Apple (iOS) and Google (Android) handle the system services the app uses, such as notifications, under their own policies. When you open a link from the app — this page, the support page, the source on GitHub, or a link in the terminal after you confirm it — your browser opens it, and that site's own policy applies.</p>
 
   <h2>Permissions</h2>
   <p>Bellterm asks for notifications so it can tell you when an agent needs input, including through Anytime Alerts. It asks for local network access so it can reach hosts on your local network. Both are optional; the app works without notifications. Nothing else is requested.</p>

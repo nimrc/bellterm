@@ -31,7 +31,7 @@ tokio             = { features = ["io-util", "net", "rt", "sync", "time"], versi
 toml_edit         = "0.25"
 tracing           = { workspace = true }
 unicode-width     = "0.2.2"
-zeroize           = { features = ["serde"], version = "=1.9.1" }
+zeroize           = { features = ["serde"], version = "=1.9.2" }
 
 [dev-dependencies]
 tempfile = { workspace = true }

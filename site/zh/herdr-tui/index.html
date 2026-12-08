@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>在 iPhone 和 iPad 上用 Herdr 终端版（Herdr TUI）— Bellterm</title>
+<meta name="description" content="Bellterm 是 Herdr 终端版（Herdr TUI）的免费 iPhone 和 iPad App：看哪个 agent 在等你，App 关着也能收到提醒，经 SSH 直接在窗格里回答。">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="canonical" href="https://bellterm.app/zh/herdr-tui/">
+<link rel="alternate" hreflang="en" href="https://bellterm.app/herdr-tui/">
+<link rel="alternate" hreflang="zh-CN" href="https://bellterm.app/zh/herdr-tui/">
+<link rel="alternate" hreflang="x-default" href="https://bellterm.app/herdr-tui/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bellterm">
+<meta property="og:title" content="在 iPhone 和 iPad 上用 Herdr 终端版 — Bellterm">
+<meta property="og:description" content="Herdr 终端版（Herdr TUI）的免费 iPhone 和 iPad App：看谁在等你，App 关着也能收到提醒，经 SSH 回答。">
+<meta property="og:url" content="https://bellterm.app/zh/herdr-tui/">
+<meta property="og:image" content="https://bellterm.app/og-zh.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/zh/"><img src="/icon.svg" alt="">Bellterm</a>
+  <nav aria-label="主导航">
+    <a href="/zh/">首页</a>
+    <a href="https://github.com/nimrc/bellterm">GitHub</a>
+    <a href="/herdr-tui/" hreflang="en" lang="en">English</a>
+  </nav>
+</header>
+
+<main class="wrap doc">
+  <h1>在 iPhone 和 iPad 上用 Herdr 终端版</h1>
+  <p class="meta">Bellterm 是 Herdr 终端版（Herdr TUI）的免费 App。</p>
+
+  <div class="summary">
+    <p>如果你在自己电脑的终端里跑 Herdr，Bellterm 能把它放到手机上：经 SSH 连上你已经在跑的 Herdr，告诉你哪些 agent 在等你，有 agent 停下来问你时提醒你——App 关着也行。</p>
+  </div>
+
+  <h2>在手机上能做什么</h2>
+  <ul>
+    <li><strong>看谁在等你。</strong>每个 agent 都标着工作中、需要输入、已完成或空闲。节点页列出在等你的 agent 和等了多久，点一下直接到它的窗格。</li>
+    <li><strong>App 关着也能收到提醒。</strong>为一台主机打开「随时提醒」，Claude Code 这类编程 agent 需要你输入时就会来一条通知。通知里只有机器名和 agent 名，从不带终端里的内容。支持 Linux 和 macOS 主机。</li>
+    <li><strong>直接在窗格里回答。</strong>键盘上方多一排 Esc、Tab、Ctrl、Alt；长一点的回复可以先写好或听写，再一次发出；也能把图片传到主机。</li>
+    <li><strong>在哪都连得上。</strong>跳板机可以像 <code>ssh -J</code> 一样串联，密钥在手机上生成，<code>~/.ssh/config</code> 能直接导入成节点。</li>
+  </ul>
+
+  <div class="shot-row">
+    <figure><img src="/screens/zh/waiting.webp" width="600" height="1304" loading="lazy" alt="标签栏下方的横幅写着 claude 在等你，带「前往」按钮"><figcaption>有 agent 在等你</figcaption></figure>
+    <figure><img src="/screens/zh/alerts.webp" width="600" height="1304" loading="lazy" alt="一台主机的随时提醒设置页，开关已打开"><figcaption>随时提醒</figcaption></figure>
+    <figure><img src="/screens/zh/split.webp" width="600" height="1304" loading="lazy" alt="一个标签页分成上下两个窗格，上面测试全部通过，下面是 git log"><figcaption>窗格照 Herdr 的布局显示</figcaption></figure>
+  </div>
+
+  <h2>怎么开始</h2>
+  <ul>
+    <li>主机上：Herdr 0.9.0 或更新版本，在终端里运行，并且能用 SSH 登录。</li>
+    <li>iPhone 或 iPad 上：iOS 或 iPadOS 26 及以上。装好 Bellterm，把它的公钥加到主机的 <code>~/.ssh/authorized_keys</code>，再把主机添加成节点。</li>
+  </ul>
+  <p>详细步骤见<a href="/zh/#start">首页的上手指南</a>。</p>
+
+  <h2>常见问题</h2>
+
+  <h3>支持 Herdr 桌面 App 或 herdr-core 吗？</h3>
+  <p>不支持。Bellterm 只连 Herdr 终端版。跑 Herdr 桌面 App 和 herdr-core 的机器，请用 <a href="https://herdr.dev/mobile/">Herdr 官方的手机 App</a>；反过来，官方 App 不支持 Herdr 终端版。</p>
+
+  <h3>要在主机上装东西吗？</h3>
+  <p>只要有 Herdr 就行。唯一的例外是随时提醒：为一台主机打开时，Bellterm 会在上面装一个小插件，关掉时一起移除。</p>
+
+  <h3>收费吗？</h3>
+  <p>免费。不用注册账号，也没有广告。也有 Android 版。</p>
+
+  <p><a class="button" href="https://apps.apple.com/app/id6827890335"><img src="/apple.svg" alt="" width="26" height="30"><span><small>iPhone 和 iPad</small><strong>在 App Store 下载</strong></span><span class="button-arrow" aria-hidden="true">↗</span></a></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Bellterm 可以配合 Herdr 使用，但与 Herdr 或 herdr.dev 没有任何隶属、背书或支持关系。</p>
+    <p>Android 版以 Apache License 2.0 发布，<a href="https://github.com/nimrc/bellterm">源码在 GitHub</a>。<a href="/zh/changelog/">更新日志</a> · <a href="/zh/support/">支持</a> · <a href="/zh/privacy/">隐私</a> · <a href="/herdr-tui/" hreflang="en" lang="en">English</a></p>
+  </div>
+</footer>
+</body>
+</html>

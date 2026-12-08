@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Herdr TUI on iPhone and iPad — Bellterm</title>
+<meta name="description" content="Bellterm is a free iPhone and iPad app for Herdr TUI, the terminal version of Herdr. See which agents need you, get a notification even with the app closed, and answer in the real pane over SSH.">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="canonical" href="https://bellterm.app/herdr-tui/">
+<link rel="alternate" hreflang="en" href="https://bellterm.app/herdr-tui/">
+<link rel="alternate" hreflang="zh-CN" href="https://bellterm.app/zh/herdr-tui/">
+<link rel="alternate" hreflang="x-default" href="https://bellterm.app/herdr-tui/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bellterm">
+<meta property="og:title" content="Herdr TUI on iPhone and iPad — Bellterm">
+<meta property="og:description" content="A free iPhone and iPad app for Herdr TUI: see which agents need you, get alerts with the app closed, and answer over SSH.">
+<meta property="og:url" content="https://bellterm.app/herdr-tui/">
+<meta property="og:image" content="https://bellterm.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/"><img src="/icon.svg" alt="">Bellterm</a>
+  <nav aria-label="Main">
+    <a href="/">Home</a>
+    <a href="https://github.com/nimrc/bellterm">GitHub</a>
+    <a href="/zh/herdr-tui/" hreflang="zh-CN" lang="zh-CN">中文</a>
+  </nav>
+</header>
+
+<main class="wrap doc">
+  <h1>Herdr TUI on iPhone and iPad</h1>
+  <p class="meta">Bellterm is a free app for Herdr TUI, the terminal version of Herdr.</p>
+
+  <div class="summary">
+    <p>If you run Herdr in a terminal on your own machine, Bellterm puts it on your phone. It connects over SSH to the Herdr you already run, shows which agents need you, and tells you when one stops to ask — even when the app is closed.</p>
+  </div>
+
+  <h2>What you can do from your phone</h2>
+  <ul>
+    <li><strong>See who is waiting.</strong> Every agent shows Working, Needs input, Done or Idle. The Nodes page lists the ones waiting for you and for how long; tap one to go straight to its pane.</li>
+    <li><strong>Get told, even with the app closed.</strong> Turn on Anytime Alerts for a host and a notification arrives when a coding agent such as Claude Code needs input. It carries the machine and agent names, never anything from your terminal. Linux and macOS hosts.</li>
+    <li><strong>Answer in the real pane.</strong> An extra-keys row with Esc, Tab, Ctrl and Alt; write or dictate a longer reply and send it in one go; upload an image to the host.</li>
+    <li><strong>Reach it from anywhere.</strong> Jump hosts chained like <code>ssh -J</code>, keys made on the phone, and your <code>~/.ssh/config</code> imported as nodes.</li>
+  </ul>
+
+  <div class="shot-row">
+    <figure><img src="/screens/en/waiting.webp" width="600" height="1304" loading="lazy" alt="A banner under the tabs reads claude is waiting for you, with a Go button"><figcaption>An agent is waiting</figcaption></figure>
+    <figure><img src="/screens/en/alerts.webp" width="600" height="1304" loading="lazy" alt="The Anytime Alerts screen for a host, switched on"><figcaption>Anytime Alerts</figcaption></figure>
+    <figure><img src="/screens/en/split.webp" width="600" height="1304" loading="lazy" alt="A tab split into two panes, tests passing on top and git log below"><figcaption>Your panes, as Herdr lays them out</figcaption></figure>
+  </div>
+
+  <h2>Set it up</h2>
+  <ul>
+    <li>On the host: Herdr 0.9.0 or later, running in a terminal, and SSH access.</li>
+    <li>On iPhone or iPad: iOS or iPadOS 26 or newer. Install Bellterm, copy its public key to the host's <code>~/.ssh/authorized_keys</code>, and add the host as a node.</li>
+  </ul>
+  <p>The <a href="/#start">step-by-step guide</a> has the details.</p>
+
+  <h2>Questions</h2>
+
+  <h3>Does it work with the Herdr app or herdr-core?</h3>
+  <p>No. Bellterm talks to Herdr TUI only. For machines that run the Herdr app and herdr-core, use <a href="https://herdr.dev/mobile/">Herdr's own mobile app</a>, which in turn doesn't support Herdr TUI.</p>
+
+  <h3>Do I need to install anything on the host?</h3>
+  <p>Only Herdr. Anytime Alerts are the one exception: when you turn them on for a host, Bellterm installs a small plugin there, and turning them off removes it.</p>
+
+  <h3>Is it free?</h3>
+  <p>Yes. No account and no ads. There is an Android version too.</p>
+
+  <p><a class="button" href="https://apps.apple.com/app/id6827890335"><img src="/apple.svg" alt="" width="26" height="30"><span><small>iPhone and iPad</small><strong>On the App Store</strong></span><span class="button-arrow" aria-hidden="true">↗</span></a></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Bellterm works with Herdr but is not affiliated with, endorsed by, or supported by Herdr or herdr.dev.</p>
+    <p>The Android app is released under the Apache License 2.0, <a href="https://github.com/nimrc/bellterm">source on GitHub</a>. <a href="/changelog/">Changelog</a> · <a href="/support/">Support</a> · <a href="/privacy/">Privacy</a> · <a href="/zh/herdr-tui/" hreflang="zh-CN" lang="zh-CN">中文</a></p>
+  </div>
+</footer>
+</body>
+</html>

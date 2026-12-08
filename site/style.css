@@ -245,5 +245,7 @@ footer p { max-width: 48rem; }
 .doc li { margin-bottom: .5rem; }
 .doc .summary { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 1.5rem 1.75rem; margin: 0 0 1rem; }
 .doc .summary p:last-child { margin-bottom: 0; }
+.doc .shot-row { margin-block: 2rem 1rem; gap: 1rem; }
+.doc .button { margin-top: 1.5rem; }
 .doc :lang(zh), :lang(zh) .doc { line-height: 1.8; }
 @media (max-width: 760px) { .doc { padding-block: 2.5rem 3.5rem; } .doc h1 { font-size: clamp(1.9rem, 8vw, 2.5rem); } }

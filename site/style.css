@@ -248,4 +248,5 @@ footer p { max-width: 48rem; }
 .doc .shot-row { margin-block: 2rem 1rem; gap: 1rem; }
 .doc .button { margin-top: 1.5rem; }
 .doc :lang(zh), :lang(zh) .doc { line-height: 1.8; }
+:lang(zh) .doc h1 { line-height: 1.25; }
 @media (max-width: 760px) { .doc { padding-block: 2.5rem 3.5rem; } .doc h1 { font-size: clamp(1.9rem, 8vw, 2.5rem); } }
